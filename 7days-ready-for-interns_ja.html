@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7日間AIモデル復習ハンドブック · RNNからLLMまで</title>
+<style>
+:root{
+  --bg:#ffffff; --page:#f6f7f9; --ink:#1f2328; --muted:#5b6470; --line:#e4e7eb;
+  --blue:#2563eb; --blue-l:#eff4ff; --teal:#0d9488; --teal-l:#e9f7f5;
+  --amber:#b45309; --amber-l:#fdf5e7; --purple:#7c3aed; --purple-l:#f4efff;
+  --rose:#be123c; --rose-l:#fff0f4; --green:#15803d; --green-l:#edf8f0;
+  --code-bg:#f6f8fa; --radius:12px; --shadow:0 1px 3px rgba(16,24,40,.06),0 1px 2px rgba(16,24,40,.04);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;color:var(--ink);background:var(--page);line-height:1.75;font-size:15px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header.hero{background:var(--bg);border-bottom:1px solid var(--line);padding:44px 0 30px}
+.hero h1{font-size:31px;margin:0 0 8px;letter-spacing:-.5px;font-weight:700}
+.hero .sub{color:var(--muted);font-size:16px;margin:0 0 20px}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px}
+.pill{border:1px solid var(--line);background:var(--page);border-radius:999px;padding:5px 13px;font-size:13px;color:var(--muted)}
+.pill b{color:var(--ink);font-weight:600}
+.progress-box{margin-top:22px;background:var(--blue-l);border:1px solid #d7e3ff;border-radius:var(--radius);padding:14px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.progress-box .label{font-weight:600;font-size:14px}
+.progress-track{flex:1;min-width:200px;height:10px;background:#dbe6ff;border-radius:999px;overflow:hidden}
+.progress-fill{height:100%;width:0;background:var(--blue);border-radius:999px;transition:width .35s ease}
+.progress-num{font-variant-numeric:tabular-nums;font-weight:700;color:var(--blue)}
+.layout{display:grid;grid-template-columns:250px 1fr;gap:28px;padding:28px 0 60px;align-items:start}
+nav.toc{position:sticky;top:20px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+nav.toc h3{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:2px 0 12px}
+nav.toc a{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;margin-bottom:2px}
+nav.toc a:hover{background:var(--page)}
+nav.toc a.active{background:var(--blue-l);color:var(--blue);font-weight:600}
+nav.toc .dot{width:9px;height:9px;border-radius:50%;flex:none;border:1.5px solid currentColor}
+nav.toc a.done .dot{background:currentColor}
+main{min-width:0}
+.day{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:26px 30px 30px;margin-bottom:24px;box-shadow:var(--shadow);scroll-margin-top:20px}
+.day-head{display:flex;align-items:flex-start;gap:14px;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:20px}
+.day-num{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:19px;color:#fff}
+.day-title h2{margin:0 0 3px;font-size:21px;letter-spacing:-.3px}
+.day-title .goal{color:var(--muted);font-size:14px;margin:0}
+.done-wrap{margin-left:auto;flex:none}
+.chk{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);cursor:pointer;user-select:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+.chk input{accent-color:var(--blue);width:15px;height:15px;cursor:pointer}
+h3.sec{font-size:17px;margin:26px 0 12px;padding-left:11px;border-left:3px solid var(--blue)}
+h4{font-size:15px;margin:18px 0 8px;color:var(--ink)}
+p{margin:9px 0}
+ul,ol{margin:9px 0;padding-left:22px}
+li{margin:5px 0}
+code:not(pre code){background:var(--code-bg);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:.9em;font-family:"SFMono-Regular",Consolas,Monaco,monospace}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.55;margin:12px 0}
+pre code{background:none;border:none;padding:0;font-family:"SFMono-Regular",Consolas,Monaco,monospace}
+.hl-kw{color:#7c3aed}.hl-str{color:#0a7c4a}.hl-com{color:#8b949e;font-style:italic}.hl-num{color:#b45309}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+th{background:var(--page);font-weight:600}
+.callout{border-radius:10px;padding:13px 16px;margin:14px 0;font-size:14px;border:1px solid}
+.callout .t{font-weight:700;display:block;margin-bottom:3px}
+.c-key{background:var(--blue-l);border-color:#d7e3ff}.c-key .t{color:var(--blue)}
+.c-warn{background:var(--amber-l);border-color:#f5e2bd}.c-warn .t{color:var(--amber)}
+.c-exam{background:var(--rose-l);border-color:#f6d3de}.c-exam .t{color:var(--rose)}
+.c-tip{background:var(--teal-l);border-color:#c7eae4}.c-tip .t{color:var(--teal)}
+details.q{background:var(--page);border:1px solid var(--line);border-radius:9px;padding:0 14px;margin:8px 0}
+details.q summary{cursor:pointer;padding:11px 0;font-weight:500;list-style:none;display:flex;gap:9px;align-items:flex-start}
+details.q summary::-webkit-details-marker{display:none}
+details.q summary::before{content:"Q";flex:none;width:20px;height:20px;border-radius:6px;background:var(--ink);color:#fff;font-size:11px;display:grid;place-items:center;font-weight:700;margin-top:2px}
+details.q[open] summary::before{content:"A";background:var(--teal)}
+details.q .ans{border-top:1px dashed var(--line);padding:10px 0 14px 29px;color:#374151;font-size:14px}
+.formula{background:#fbfcfe;border:1px solid var(--line);border-left:3px solid var(--teal);border-radius:8px;padding:10px 14px;margin:11px 0;overflow-x:auto;font-family:"SFMono-Regular",Consolas,Monaco,monospace;font-size:14px}
+.formula sub{font-size:.72em}.formula sup{font-size:.72em}
+.recipe{background:var(--green-l);border:1px solid #cbe9d3;border-radius:10px;padding:13px 16px;margin:12px 0;font-size:14px}
+.recipe .t{font-weight:700;color:var(--green);display:block;margin-bottom:5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg)}
+.card h4{margin-top:0}
+.backtop{position:fixed;right:22px;bottom:22px;width:42px;height:42px;border-radius:50%;background:var(--ink);color:#fff;border:none;cursor:pointer;font-size:18px;box-shadow:var(--shadow);display:none}
+.notebook{margin-top:26px;border:1px solid #d7e3ff;background:#fbfdff;border-radius:10px;padding:15px 17px}
+.notebook .nb-head{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.notebook .nb-head b{font-size:14px}
+.notebook .nb-head .save{font-size:12px;color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums}
+textarea.note{width:100%;min-height:88px;resize:vertical;border:1px solid #cddcf5;border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.6;font-family:inherit;background:#fff;color:var(--ink)}
+textarea.note:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.nb-toolbar{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;margin-bottom:20px;box-shadow:var(--shadow)}
+.nb-toolbar .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.nb-toolbar .nb-title{font-weight:700;font-size:14px;margin-right:4px}
+.nb-toolbar .hint{font-size:12px;color:var(--muted);margin-left:auto;flex-basis:100%}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:7px 13px;font-size:13px;cursor:pointer;font-family:inherit}
+.btn:hover{background:var(--page)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.primary:hover{background:#0f766e}
+.btn.danger{color:var(--rose)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 20px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:860px){.layout{grid-template-columns:1fr}nav.toc{position:static}.grid2{grid-template-columns:1fr}.hero h1{font-size:25px}.day{padding:20px}}
+@media print{
+  body{background:#fff;font-size:12px}header.hero,nav.toc,.backtop,.done-wrap,.nb-toolbar{display:none}
+  .notebook{break-inside:avoid;border:1px solid #ccc;background:#fff}
+  .layout{display:block;padding:0}.day{break-inside:avoid;box-shadow:none;border:1px solid #ccc;margin-bottom:14px;padding:14px}
+  details.q{break-inside:avoid}details.q .ans{display:block}
+  pre{background:#f4f4f4;border:1px solid #ddd}
+}
+.lang-switch{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:13px;font-size:12.5px;color:var(--muted)}
+.lang-switch .lab{font-weight:600;margin-right:2px}
+.lang-switch a{color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:20px;padding:3px 11px;background:var(--bg)}
+.lang-switch a:hover{border-color:var(--blue);color:var(--blue)}
+.lang-switch a.cur{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <h1>7日間AIモデル復習ハンドブック</h1>
+    <p class="sub">RNNからLLMまで · アーキテクチャ / コード / KV Cache / Attention / 報酬 / キャッシュ / 計算量 / RLHF · 自測問題付き</p>
+    <div class="meta">
+      <span class="pill">目安 <b>1日 2〜3時間</b></span>
+      <span class="pill">コード <b>PyTorch</b></span>
+      <span class="pill">構成 <b>理論 → コード → 自測</b></span>
+      <span class="pill">目標 <b>インターン面接対策</b></span>
+    </div>
+    <div class="lang-switch"><span class="lab">言語</span><a href="index.html">中文</a><a href="7days-ready-for-interns_en.html">English</a><a class="cur" href="7days-ready-for-interns_ja.html">日本語</a></div>
+    <div class="progress-box">
+      <span class="label">進捗</span>
+      <div class="progress-track"><div class="progress-fill" id="pfill"></div></div>
+      <span class="progress-num" id="pnum">0 / 7 日</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap layout">
+<nav class="toc">
+  <h3>7日のロードマップ</h3>
+  <a href="#d1" class="active"><span class="dot"></span>Day 1 · RNN → Attention</a>
+  <a href="#d2"><span class="dot"></span>Day 2 · Transformer の分解</a>
+  <a href="#d3"><span class="dot"></span>Day 3 · LLM 構造と学習</a>
+  <a href="#d4"><span class="dot"></span>Day 4 · 推論と KV Cache</a>
+  <a href="#d5"><span class="dot"></span>Day 5 · 報酬モデルと RLHF</a>
+  <a href="#d6"><span class="dot"></span>Day 6 · 計算量と分散処理</a>
+  <a href="#d7"><span class="dot"></span>Day 7 · 応用と面接直前期</a>
+  <h3 style="margin-top:20px">使い方</h3>
+  <p style="font-size:12.5px;color:var(--muted);margin:0">自測問題はまず自分で答えてから解答を開いてください。「完了」にチェックすると進捗がこのブラウザに保存されます。<b>Ctrl/Cmd + P</b> でPDF印刷可能。すべてローカルで動作し、ネットワークは不要です。</p>
+</nav>
+
+<main>
+
+<div class="nb-toolbar" id="nbToolbar">
+  <div class="row">
+    <span class="nb-title">メモ</span>
+    <button class="btn primary" id="btnCopy">すべてのメモをコピー</button>
+    <button class="btn" id="btnExport">.md をダウンロード</button>
+    <button class="btn danger" id="btnClear">クリア</button>
+  </div>
+  <div class="hint">メモはこのブラウザにのみ自動保存されます。外部への送信は行われません。バックアップとして「.md をダウンロード」を使ってください。</div>
+</div>
+
+<!-- ============ DAY 1 ============ -->
+<section class="day" id="d1">
+  <div class="day-head">
+    <div class="day-num" style="background:var(--blue)">D1</div>
+    <div class="day-title"><h2>系列モデリングの出発点：RNNからAttentionへ</h2><p class="goal">「なぜTransformerが必要か」を自分の手で導く。RNNの弱点とAttentionの動機を押さえる。</p></div>
+    <label class="done-wrap chk"><input type="checkbox" class="daychk" data-i="0">完了</label>
+  </div>
+
+  <h3 class="sec">1. 核心知識</h3>
+
+  <h4>RNN：循環する状態の受け渡し</h4>
+  <p>再帰型ニューラルネットワークは隠れ状態 <code>h_t</code> で履歴を運び、パラメータは時間ステップ間で共有されます：</p>
+  <div class="formula">h<sub>t</sub> = tanh(W<sub>xh</sub> x<sub>t</sub> + W<sub>hh</sub> h<sub>t-1</sub> + b),&nbsp;&nbsp; y<sub>t</sub> = W<sub>hy</sub> h<sub>t</sub></div>
+  <ul>
+    <li><b>長所</b>：パラメータ共有、可変長系列に対応、原理的に任意の長さの依存関係を捉えられる。</li>
+    <li><b>致命的な問題</b>：時間方向に展開した誤差逆伝播で勾配が繰り返し掛け合わされ、指数的に減衰／爆発する → <b>長期依存を学習できない</b>。</li>
+    <li>勾配爆発は勾配クリッピングで緩和できるが、勾配消失は構造的な問題であり構造変更が必要。</li>
+  </ul>
+
+  <h4>LSTM / GRU：ゲートによる救済</h4>
+  <ul>
+    <li><b>LSTM</b>：細胞状態 <code>c_t</code>（ほぼ線形の通路）と3つのゲート——忘却ゲート <code>f_t</code>、入力ゲート <code>i_t</code>、出力ゲート <code>o_t</code>——を追加し、勾配が「近道」を流れるようにした。</li>
+    <li><b>GRU</b>：リセットゲート <code>r_t</code> と更新ゲート <code>z_t</code> に統合。パラメータが少なく高速で、性能はLSTMと同水準が多い。</li>
+    <li>本質：ゲートで情報の保持割合を制御するが、長期依存問題を緩和するだけで根絶はできない。しかも <b>時間ステップは逐次計算で並列化できない</b>——これがTransformerに置き換わった最大の理由。</li>
+  </ul>
+
+  <h4>Seq2Seqとボトルネック</h4>
+  <p>エンコーダが入力全体を固定長のコンテキストベクトル <code>c</code> に圧縮し、デコーダが <code>c</code> から出力を生成する。文が長くなると1つのベクトルに収まらなくなる → 情報ボトルネック。</p>
+
+  <h4>Attention：ボトルネックを打破</h4>
+  <p>Bahdanau（2014）：各単語をデコードする際、エンコーダの全位置と「アライン」し、動的な重み付き和を取る。単一ベクトルに依存しない：</p>
+  <div class="formula">c<sub>i</sub> = Σ<sub>j</sub> α<sub>ij</sub> h<sub>j</sub>,&nbsp;&nbsp; α<sub>ij</sub> = exp(score(s<sub>i-1</sub>, h<sub>j</sub>)) / Σ<sub>k</sub> exp(score(s<sub>i-1</sub>, h<sub>k</sub>))</div>
+  <p>その後Luongがscoreを内積・双線形形式に単純化。Attentionは標準となった。</p>
+
+  <div class="callout c-key"><span class="t">一本の線で理解する</span>RNNは逐次 → 遅く長期依存も弱い → LSTMのゲートで緩和 → Seq2Seqは情報ボトルネック → Attentionで各出力が「入力全体を見られる」 → ならば循環を捨ててしまえば？ これがTransformer。</div>
+
+  <h3 class="sec">2. コード演習：RNN Cellを手書きする</h3>
+<pre><code class="python">import torch
+import torch.nn as nn
+
+class SimpleRNNCell(nn.Module):
+    def __init__(self, input_size, hidden_size):
+        super().__init__()
+        self.W_xh = nn.Linear(input_size, hidden_size)
+        self.W_hh = nn.Linear(hidden_size, hidden_size, bias=False)
+
+    def forward(self, x, h_prev):
+        # x: (batch, input_size), h_prev: (batch, hidden_size)
+        return torch.tanh(self.W_xh(x) + self.W_hh(h_prev))
+
+# 時間ステップで手動展開（逐次。並列化不可——この痛みを覚えておく）
+cell = SimpleRNNCell(32, 64)
+h = torch.zeros(4, 64)
+for x_t in torch.randn(10, 4, 32):   # 10 time steps
+    h = cell(x_t, h)
+print(h.shape)   # torch.Size([4, 64])
+</code></pre>
+
+  <h3 class="sec">3. 覚えておく数字・概念</h3>
+  <div class="grid2">
+    <div class="card"><h4>RNNの3つの弱点</h4><ol><li>勾配消失／爆発</li><li>長期依存が弱い</li><li>時間ステップが逐次で並列不可</li></ol></div>
+    <div class="card"><h4>Attentionの本質</h4><p>一種の<b>ソフトアドレッシング</b>。QueryですべてのKeyに照合し、重みを得て、Valueを重み付き和する。</p></div>
+  </div>
+
+  <h3 class="sec">4. 自測問題</h3>
+  <details class="q"><summary>RNNで勾配消失が起きる理由は？</summary><div class="ans">時間方向の逆伝播で Π ∂h<sub>t</sub>/∂h<sub>t-1</sub> を掛け合わせるため。活性化関数（tanh/sigmoid）の微分は1未満、重み行列の固有値も1未満が多いため、積は指数的に減衰し遠くの位置に勾配がほぼ届かない。</div></details>
+  <details class="q"><summary>LSTMが緩和できる理由と3つのゲートの役割は？</summary><div class="ans">細胞状態 c<sub>t</sub> にほぼ線形の通路（c<sub>t</sub> = f<sub>t</sub> c<sub>t-1</sub> + i<sub>t</sub> ĉ<sub>t</sub>）があり、忘却ゲート f<sub>t</sub> ≈ 1 のとき勾配がほぼ無損失で流れる。忘却ゲートは古い記憶の保持、入力ゲートは新情報の書き込み、出力ゲートは状態の外部への露出を制御。</div></details>
+  <details class="q"><summary>Seq2Seqの「情報ボトルネック」とは？Attentionはどう解決するか？</summary><div class="ans">任意の長さの入力を固定次元ベクトルcに圧縮するため、長文の詳細が失われる。Attentionはデコーダの各 step でエンコーダの全隠れ状態に直接アクセスし動的に重み付けするため、情報を1つのベクトルに詰め込む必要がない。</div></details>
+  <details class="q"><summary>なぜ「逐次性」がRNN淘汰の鍵なのか？</summary><div class="ans">第t stepは第t−1 stepの完了を待つ必要があり、GPU並列度が時間軸で制限される。Self-Attentionは全位置を一度に並列計算（パス長 O(1)）し、学習速度が桁違いに上がる。大規模事前学習に不可欠。</div></details>
+
+  <div class="callout c-exam"><span class="t">面接ポイント</span>「RNNの勾配問題」から「Attentionの計算量」まで追及されることがある。準備：『RNNは O(n) 逐次、Attentionは O(n²) だが並列——並列性と計算量のトレードオフ』と一言で答える。</div>
+
+  <div class="notebook" data-day="d1">
+    <div class="nb-head"><b>メモ · Day 1</b><span class="save">自動保存中…</span></div>
+    <textarea class="note" placeholder="今日理解できたこと、疑問に思ったこと、質問したいこと…"></textarea>
+  </div>
+</section>
+
+<!-- ============ DAY 2 ============ -->
+<section class="day" id="d2">
+  <div class="day-head">
+    <div class="day-num" style="background:var(--teal)">D2</div>
+    <div class="day-title"><h2>Transformerを分解する</h2><p class="goal">"Attention Is All You Need" を部品に分ける：Self-Attention、Multi-Head、位置エンコーディング、FFN、正規化。Encoder/Decoderの概念を完全に定着させる。</p></div>
+    <label class="done-wrap chk"><input type="checkbox" class="daychk" data-i="1">完了</label>
+  </div>
+
+  <h3 class="sec">1. 核心知識</h3>
+
+  <h4>Scaled Dot-Product Attention</h4>
+  <div class="formula">Attention(Q, K, V) = softmax( QK<sup>T</sup> / √d<sub>k</sub> ) V</div>
+  <div class="callout c-key"><span class="t">なぜ √d<sub>k</sub> で割るのか？（必須）</span>d<sub>k</sub> が大きいと QK<sup>T</sup> の分散が d<sub>k</sub> と共に増大し、softmaxの飽和領域に入って勾配が極小になる。√d<sub>k</sub> で割ると分散が1程度に戻り学習が安定する。</div>
+  <ul>
+    <li><b>Q / K / V とは</b>：Q＝「何を探しているか」、K＝「自分は何か」、V＝「中身」。Q·Kで一致度を求め、softmaxで重みにし、Vの重み付き和が出力。</li>
+    <li><b>マスク</b>：Decoderは因果マスク（下三角）で未来位置を −∞ にし、第t位置は ≤ t しか見ない。Encoder/Decoderの理解に直結する。</li>
+  </ul>
+
+  <h4>Multi-Head / GQA / MQA</h4>
+  <ul>
+    <li><b>MHA</b>：複数のヘッドが異なる部分空間でAttentionを計算し、連結して線形変換。MultiHead = Concat(head<sub>1</sub>, …, head<sub>h</sub>) W<sup>O</sup>。</li>
+    <li><b>GQA</b>：Qヘッドをグループ化し、各グループが1組のK/Vを共有。KVヘッド数が h から G に減る。</li>
+    <li><b>MQA</b>：すべてのQヘッドが唯一のK/V組を共有。KVヘッド数＝1。</li>
+    <li>違いは<b>KVヘッド数のみ</b>——KV Cacheサイズを直接決める推論最適化の核心。G=1がMQA、G=hがMHA。</li>
+  </ul>
+
+  <h4>Encoder / Decoder / Encoder-Decoder（最重要）</h4>
+  <table>
+    <tr><th>構造</th><th>Attentionの可視範囲</th><th>事前学習目標</th><th>例</th><th>得意</th></tr>
+    <tr><td>Encoder-only</td><td>双方向、全文を見る</td><td>MLM（マスク言語モデル）</td><td>BERT、RoBERTa</td><td>理解、分類、検索</td></tr>
+    <tr><td>Decoder-only</td><td>因果マスク、過去のみ</td><td>CLM（次トークン予測）</td><td>GPT、LLaMA、Qwen</td><td>生成、対話——主流LLM</td></tr>
+    <tr><td>Encoder-Decoder</td><td>双方向符号化 + 因果復号 + Cross-Attention</td><td>Seq2Seqノイズ除去</td><td>T5、BART、初期Transformer</td><td>翻訳、要約</td></tr>
+  </table>
+  <div class="callout c-warn"><span class="t">模範解答（暗記）</span>「LLMはすべてTransformerファミリーですが、現代のLLMはほぼDecoder-onlyです——デコーダスタックだけを残しています。EncoderとDecoderの本質的な違いはAttentionマスクです：エンコーダは双方向で理解、デコーダは因果マスクで生成。つまり『Transformerである』≠『encoder-decoder構造を持つ』です。」</div>
+
+  <h4>位置エンコーディング</h4>
+  <ul>
+    <li>Attentionは置換不変なので、位置情報を明示的に注入する必要がある。</li>
+    <li><b>絶対位置</b>：正弦・余弦関数、または学習可能な埋め込み。</li>
+    <li><b>RoPE（Rotary Position Embedding）</b>：位置に応じてQ、Kを回転させ、内積が相対位置のみに依存するようにする。長さ外挿が良く、LLaMA、Qwenなどで採用。</li>
+  </ul>
+  <div class="formula">f(q, m) = q·e<sup>imθ</sup>（2次元平面で (q<sub>1</sub>, q<sub>2</sub>) に [cos mθ, −sin mθ; sin mθ, cos mθ] を適用）</div>
+
+  <h4>FFN / LayerNorm / 残差</h4>
+  <ul>
+    <li>FFN：2層MLPで各位置に非線形変換。中間次元は隠れ次元の4倍が多く、モデルのパラメータの大部分を占める。</li>
+    <li>残差接続 + LayerNormで深層学習を安定化。<b>Pre-LN</b>（サブレイヤ前にLN）はPost-LNより安定し、現代LLMの主流。</li>
+  </ul>
+
+  <h3 class="sec">2. コード演習：Self-Attention + RoPE をゼロから</h3>
+<pre><code class="python">import torch, torch.nn as nn, torch.nn.functional as F
+
+def scaled_dot_product_attention(Q, K, V, causal=False):
+    # Q,K,V: (batch, heads, seq, d_k)
+    d_k = Q.size(-1)
+    scores = Q @ K.transpose(-2, -1) / (d_k ** 0.5)   # スケールが重要
+    if causal:
+        mask = torch.tril(torch.ones(scores.size(-2), scores.size(-1))).bool()
+        scores = scores.masked_fill(~mask, float('-inf'))  # 因果マスク
+    attn = F.softmax(scores, dim=-1)
+    return attn @ V, attn
+
+def apply_rope(x, positions, theta=10000.0):
+    # x: (batch, heads, seq, d), dは偶数
+    d = x.size(-1)
+    inv_freq = 1.0 / (theta ** (torch.arange(0, d, 2).float() / d))
+    ang = positions.float().unsqueeze(-1) * inv_freq      # (seq, d/2)
+    cos, sin = torch.cos(ang), torch.sin(ang)
+    x1, x2 = x[..., 0::2], x[..., 1::2]
+    out = torch.stack([x1*cos - x2*sin, x1*sin + x2*cos], dim=-1)
+    return out.flatten(-2)   # 回転後に結合
+
+class MultiHeadAttention(nn.Module):
+    def __init__(self, d_model, n_heads):
+        super().__init__()
+        self.h, self.d_k = n_heads, d_model // n_heads
+        self.qkv = nn.Linear(d_model, 3*d_model)
+        self.proj = nn.Linear(d_model, d_model)
+    def forward(self, x, causal=False):
+        b, s, _ = x.shape
+        q, k, v = self.qkv(x).chunk(3, dim=-1)          # 3つの射影
+        q, k, v = [t.view(b, s, self.h, self.d_k).transpose(1, 2) for t in (q,k,v)]
+        pos = torch.arange(s)
+        q, k = apply_rope(q, pos), apply_rope(k, pos)   # RoPEはQ/Kのみ
+        out, w = scaled_dot_product_attention(q, k, v, causal)
+        return self.proj(out.transpose(1,2).contiguous().view(b, s, -1)), w
+
+mha = MultiHeadAttention(512, 8)
+y, attn_w = mha(torch.randn(2, 16, 512), causal=True)
+print(y.shape, attn_w.shape)   # [2,16,512] [2,8,16,16]
+</code></pre>
+
+  <h3 class="sec">3. 自測問題</h3>
+  <details class="q"><summary>なぜ √d<sub>k</sub> で割るのか？</summary><div class="ans">上のコールアウト参照：次元増大による内積分散の増大を防ぎ、softmaxの飽和と勾配消失を避ける。</div></details>
+  <details class="q"><summary>Q、K、Vの直感的な意味は？</summary><div class="ans">Q＝クエリ（欲しい情報）、K＝キー（提供できる情報の索引）、V＝バリュー（実際の内容）。Q·Kで一致度、softmaxで重みに正規化し、Vの重み付き和が出力。</div></details>
+  <details class="q"><summary>RoPEが効く理由と絶対位置エンコーディングに対する利点は？</summary><div class="ans">Q/K回転によりAttentionスコアがトークン間の相対位置のみに依存。絶対位置のモデリング能力を保ちつつ相対位置の汎化を持ち、系列長外挿（より長い文脈）に強い。</div></details>
+  <details class="q"><summary>Pre-LNとPost-LNの違いは？</summary><div class="ans">Post-LN：残差加算の後にLN（初期Transformer）。Pre-LN：サブレイヤ入力前にLN。Pre-LNは勾配が安定し深層でも壊れにくく、warmup依存も小さいため modern LLMで採用が多い。</div></details>
+  <details class="q"><summary>EncoderとDecoderの違いは？（定番の落とし穴）</summary><div class="ans">核心はAttentionの可視性と学習目標。Encoderは双方向でMLM、理解担当。Decoderは因果マスクで過去のみ、CLM、生成担当。現代LLMはほぼDecoder-onlyなので「LLMがTransformerである」ことは「encoder-decoder構造を持つ」ことを意味しない。</div></details>
+
+  <div class="callout c-exam"><span class="t">面接ポイント</span>この日の問題はほぼ確実に出る：√d<sub>k</sub>、QKVの意味、MHA/GQA/MQA、Encoder/Decoder、RoPE。各々2〜3文で説明し、核心コードも書けるように。</div>
+
+  <div class="notebook" data-day="d2">
+    <div class="nb-head"><b>メモ · Day 2</b><span class="save">自動保存中…</span></div>
+    <textarea class="note" placeholder="今日理解できたこと、疑問に思ったこと、質問したいこと…"></textarea>
+  </div>
+</section>
+
+<!-- ============ DAY 3 ============ -->
+<section class="day" id="d3">
+  <div class="day-head">
+    <div class="day-num" style="background:var(--purple)">D3</div>
+    <div class="day-title"><h2>LLMの構造と学習パラダイム</h2><p class="goal">Transformerを積み上げて大規模モデルに：3つの事前学習目標、Scaling Law、主流構造の違い、MoE。</p></div>
+    <label class="done-wrap chk"><input type="checkbox" class="daychk" data-i="2">完了</label>
+  </div>
+
+  <h3 class="sec">1. 核心知識</h3>
+
+  <h4>3つの事前学習目標</h4>
+  <table>
+    <tr><th>目標</th><th>内容</th><th>構造</th><th>例</th></tr>
+    <tr><td>CLM（因果言語モデル）</td><td>次のトークンを予測、過去のみ</td><td>Decoder-only</td><td>GPT、LLaMA</td></tr>
+    <tr><td>MLM（マスク言語モデル）</td><td>約15%のトークンをマスクして予測</td><td>Encoder-only</td><td>BERT</td></tr>
+    <tr><td>Seq2Seq / ノイズ除去</td><td>入力にノイズを加え原文を再構成</td><td>Encoder-Decoder</td><td>T5、BART</td></tr>
+  </table>
+
+  <h4>なぜ現代LLMはほぼDecoder-onlyなのか？</h4>
+  <ul>
+    <li>事前学習目標（次トークン予測）が全タスクを「生成」に自然に統一し、few-shot / in-context learningが効く。</li>
+    <li>構造が単純でスケールしやすい。因果マスクとKV Cache推論の相性が良い。</li>
+    <li>Encoder-onlyは理解は得意だが生成不可。Encoder-Decoderは複雑で学習コストが高く、汎用生成では不利。</li>
+  </ul>
+
+  <h4>Scaling Lawと創発</h4>
+  <ul>
+    <li><b>Scaling Law</b>：損失はパラメータ数N、データ量D、計算量Cのべき乗で減少。KaplanとChinchillaは最適なN–D配分が異なる。Chinchillaはデータもパラメータに比例して増やすべき（約1パラメータ20トークン）と主張。</li>
+    <li><b>創発的能力</b>：多段階推論やin-context learningなど、スケールが閾値を超えると突然現れる能力。</li>
+  </ul>
+
+  <h4>主流構造の早見表</h4>
+  <ul>
+    <li><b>LLaMA系</b>：Decoder-only、Pre-LN、RMSNorm、RoPE、SwiGLU、GQA（大型）。</li>
+    <li><b>Qwen系</b>：LLaMA類似、長文脈対応、複数サイズでオープンソース。</li>
+    <li>MoEの命名例：A4B / A24B のような表記——「A」はトークンごとのアクティブパラメータ数を指す（下記MoE参照）。</li>
+  </ul>
+
+  <h4>MoE（Mixture of Experts）</h4>
+  <div class="formula">MoE(x) = Σ<sub>i=1..k</sub> g<sub>i</sub>(x) · E<sub>i</sub>(x),&nbsp; gはルーティングゲート、Top-k専門家のみ活性化</div>
+  <ul>
+    <li><b>スパース性</b>：総パラメータは巨大（例438B）だがトークンごとに活性化するのは一部（例24B）→ 少ない計算量で大きなモデル容量。</li>
+    <li><b>A24B</b>は「Active 24 Billion」、つまり1トークンあたり活性化パラメータ数。説明できるように。</li>
+    <li>代償：全専門家をVRAMに載せる必要、ルーティングの負荷分散が難しい、分散通信が複雑。</li>
+  </ul>
+
+  <h3 class="sec">2. コード演習：最小LLMブロック + MoE層</h3>
+<pre><code class="python">import torch, torch.nn as nn, torch.nn.functional as F
+
+class RMSNorm(nn.Module):
+    def __init__(self, d, eps=1e-6):
+        super().__init__(); self.w = nn.Parameter(torch.ones(d)); self.eps = eps
+    def forward(self, x):
+        return x * torch.rsqrt(x.pow(2).mean(-1, keepdim=True) + self.eps) * self.w
+
+class SwiGLU(nn.Module):
+    def __init__(self, d, hidden):
+        super().__init__(); self.gate = nn.Linear(d, hidden); self.up = nn.Linear(d, hidden); self.down = nn.Linear(hidden, d)
+    def forward(self, x):
+        return self.down(F.silu(self.gate(x)) * self.up(x))
+
+class Expert(nn.Module):
+    def __init__(self, d, hidden):
+        super().__init__(); self.net = SwiGLU(d, hidden)
+    def forward(self, x): return self.net(x)
+
+class MoELayer(nn.Module):
+    def __init__(self, d, hidden, n_experts=8, top_k=2):
+        super().__init__()
+        self.experts = nn.ModuleList([Expert(d, hidden) for _ in range(n_experts)])
+        self.router = nn.Linear(d, n_experts); self.k = top_k
+    def forward(self, x):
+        # x: (b, s, d)
+        logits = self.router(x)                              # (b,s,E)
+        topk = torch.topk(logits, self.k, dim=-1)
+        weights = F.softmax(topk.values, dim=-1)             # top-kのみ保持
+        out = torch.zeros_like(x)
+        for i, expert in enumerate(self.experts):
+            mask = (topk.indices == i).any(-1)               # 専門家iを選んだ位置
+            if mask.any():
+                sel = torch.nonzero(mask, as_tuple=True)
+                w = weights[sel][(topk.indices[sel] == i).nonzero().squeeze()]
+                out[sel] += expert(x[sel]) * w.unsqueeze(-1)
+        return out
+
+moe = MoELayer(512, 2048)
+y = moe(torch.randn(2, 16, 512))
+print(y.shape)   # torch.Size([2, 16, 512])
+</code></pre>
+  <div class="callout c-tip"><span class="t">加点ポイント</span>「総パラメータ vs 活性化パラメータ」の違いを説明し、A4B / A24B のような命名を挙げられると、設計上のトレードオフへの理解を示せる。</div>
+
+  <h3 class="sec">3. 自測問題</h3>
+  <details class="q"><summary>MLMとCLMの違い、それぞれどの構造に合うか？</summary><div class="ans">MLMはトークンをマスクして予測し双方向文脈を活用、Encoder-only向き。CLMは次のトークンを過去のみで予測し、Decoder-only向きで生成に自然。</div></details>
+  <details class="q"><summary>なぜ現代LLMの主流はDecoder-onlyか？</summary><div class="ans">生成タスクの統一、強いin-context learning、単純でスケールしやすい、KV Cache推論との相性が良い。</div></details>
+  <details class="q"><summary>ChinchillaはKaplanに対し何を修正したか？</summary><div class="ans">初期研究は「パラメータ優先」だったが、Chinchillaは固定計算量ではパラメータと学習トークンを概ね比例して増やすべき（約1パラメータ20トークン）とし、多くの大規模モデルが学習不足だったことを指摘。</div></details>
+  <details class="q"><summary>MoEはなぜ計算を節約できる？A24Bとは？</summary><div class="ans">トークンごとにTop-k専門家のみ活性化するため、計算量は総パラメータではなく活性化パラメータで数える。A24B＝Active 24B、1トークンあたり約240億パラメータが活性化、総パラメータはそれよりはるかに大きい。</div></details>
+  <details class="q"><summary>MoEの代償は？</summary><div class="ans">全専門家分のVRAMが必要、ルーティングの不均衡（補助損失が必要）、All-to-All通信が重い、学習が不安定。</div></details>
+
+  <div class="notebook" data-day="d3">
+    <div class="nb-head"><b>メモ · Day 3</b><span class="save">自動保存中…</span></div>
+    <textarea class="note" placeholder="今日理解できたこと、疑問に思ったこと、質問したいこと…"></textarea>
+  </div>
+</section>
+
+<!-- ============ DAY 4 ============ -->
+<section class="day" id="d4">
+  <div class="day-head">
+    <div class="day-num" style="background:var(--amber)">D4</div>
+    <div class="day-title"><h2>推論と KV Cache</h2><p class="goal">生成時に何が起きているか：prefill/decode、KV CacheのVRAM計算、PagedAttention、キャッシュ最適化と量子化。もっとも実践的な日。</p></div>
+    <label class="done-wrap chk"><input type="checkbox" class="daychk" data-i="3">完了</label>
+  </div>
+
+  <h3 class="sec">1. 核心知識</h3>
+
+  <h4>自己回帰生成の2段階</h4>
+  <ul>
+    <li><b>Prefill（事前充填）</b>：プロンプト全体を一度に処理し、全入力トークンのQ/K/Vを並列計算して最初のトークンを生成。計算律速。</li>
+    <li><b>Decode（復号）</b>：トークンを1つずつ生成。各 step は新トークンのQのみを計算し、過去のK/Vを再利用。メモリ帯域律速——ボトルネックは重みとKV CacheをVRAMから計算ユニットへ運ぶこと。</li>
+  </ul>
+
+  <h4>KV Cacheの仕組みとVRAM計算（必須）</h4>
+  <p>Decoderは因果マスクにより、生成済みトークンのK/Vは変化しない。キャッシュして全系列の再計算を避ける：</p>
+  <div class="formula">KV Cache VRAM = 2 × n<sub>layers</sub> × n<sub>kv_heads</sub> × d<sub>head</sub> × seq_len × batch × 要素あたりバイト数</div>
+  <ul>
+    <li>の <b>2</b> はKとVそれぞれ1つ分。<b>n<sub>kv_heads</sub></b> がGQA/MQAの効果源——hからGまたは1へ減らすとVRAMが線形に減る。</li>
+    <li>例：32層、KVヘッド8、ヘッド次元128、系列4096、バッチ16、FP16（2バイト）→ 2×32×8×128×4096×16×2 ≈ <b>8.6 GB</b>、KV Cacheのみ。</li>
+    <li>結論：長文脈＋高並列ではKV CacheがVRAMの主な消費源となり、捌ける同時リクエスト数を直接決める。</li>
+  </ul>
+
+  <h4>キャッシュと推論最適化の全体像</h4>
+  <table>
+    <tr><th>技術</th><th>解決する問題</th><th>核心思想</th></tr>
+    <tr><td><b>MQA / GQA</b></td><td>KV Cacheが大きい</td><td>KVヘッド数を減らし複数QでK/Vを共有</td></tr>
+    <tr><td><b>PagedAttention</b></td><td>VRAM断片化と無駄</td><td>OSページングを借用、KV Cacheをブロック分割し必要に応じて確保。vLLMの核心</td></tr>
+    <tr><td><b>Continuous batching</b></td><td>静的バッチの「最遅request足切り」</td><td>完了次第スロットを空け、新リクエストを動的に追加</td></tr>
+    <tr><td><b>Speculative decoding</b></td><td>逐次decodeが遅い</td><td>小モデルが複数トークンを草案、大モデルが並列検証——ロスレス高速化</td></tr>
+    <tr><td><b>Prompt / Prefix caching</b></td><td>長い共通接頭辞の繰り返し</td><td>システムプロンプトや対話履歴のKVをキャッシュし再計算しない</td></tr>
+    <tr><td><b>量子化（GPTQ/AWQ/INT8/INT4）</b></td><td>重みが大きい、帯域が逼迫</td><td>重み／活性化の精度を下げVRAMと帯域を節約</td></tr>
+  </table>
+  <div class="callout c-key"><span class="t">「キャッシュ」の線を一本にする</span>面接で「キャッシュ」は複数の意味があり得る：① KV Cache（過去のK/V再利用）② Prefix/Prompt caching（共通接頭辞の再利用）③ PagedAttention（KVのVRAM管理）④ Speculative decoding（草案＋検証で逐次を置換）。何を指すか確認してから展開する。</div>
+
+  <h4>FlashAttention（知識レベル）</h4>
+  <p>標準AttentionはN×Nのスコア行列をVRAMに書き戻して再読込するためIOが重い。FlashAttentionはタイリングでSRAM内で計算し完全な行列を実体化しないため、メモリをO(N²)からO(N)へ削減し高速化する。</p>
+
+  <h3 class="sec">2. コード演習：KV Cache付き生成ループ</h3>
+<pre><code class="python">import torch
+
+class KVCache:
+    """層ごとに (k, v) を保持し、系列次元で連結する。"""
+    def __init__(self, n_layers):
+        self.cache = [None] * n_layers
+    def update(self, layer_i, k, v):
+        # k,v: (batch, heads, 1, d) — 新トークン
+        if self.cache[layer_i] is None:
+            self.cache[layer_i] = (k, v)
+        else:
+            pk, pv = self.cache[layer_i]
+            self.cache[layer_i] = (torch.cat([pk, k], dim=-2), torch.cat([pv, v], dim=-2))
+        return self.cache[layer_i]
+
+def generate_step(model, token, cache):
+    logits = model.forward_with_cache(token, cache)   # 新トークンのQのみ
+    return logits[:, -1].argmax(dim=-1)               # 貪欲に次のトークン
+
+# 2段階：prefillでプロンプト全体、decodeで逐次追加
+prompt = torch.randint(0, 32000, (1, 128))
+cache = KVCache(n_layers=32)
+# prefill: 一度に全文を入れcacheを埋める
+logits = model.forward_with_cache(prompt, cache)
+next_tok = logits[:, -1].argmax(dim=-1, keepdim=True)
+out = [next_tok]
+for _ in range(64):                                    # decode: 1 step 1トークン
+    next_tok = generate_step(model, next_tok, cache)
+    out.append(next_tok)
+print(torch.cat(out, dim=-1).shape)   # torch.Size([1, 65])
+</code></pre>
+
+  <h3 class="sec">3. 自測問題</h3>
+  <details class="q"><summary>PrefillとDecodeの違いと、それぞれのボトルネックは？</summary><div class="ans">Prefillはプロンプト全体を並列処理し計算律速。Decodeはトークン逐次でKV Cacheを再利用しメモリ帯域律速。最適化手段も異なる。</div></details>
+  <details class="q"><summary>KV CacheのVRAM公式を書き、GQAがどう減らすか説明せよ。</summary><div class="ans">2 × 層数 × KVヘッド数 × ヘッド次元 × 系列長 × バッチ × バイト数。GQAはKVヘッド数をhからG（≪h）へ減らすため式中のn<sub>kv_heads</sub>が小さくなりVRAMが線形に減る。</div></details>
+  <details class="q"><summary>PagedAttentionは何を解決するか？</summary><div class="ans">従来のKV Cacheは連続VRAMを事前確保し断片化と無駄を生む。PagedAttentionはOSページングのように固定サイズブロックに分割し離散配置・必要に応じて確保し、VRAM利用率と並列数を大幅に改善（vLLMの核心）。</div></details>
+  <details class="q"><summary>Speculative decodingが「ロスレス」なのはなぜか？</summary><div class="ans">小モデルがkトークンを草案し、大モデルが1回のforwardで並列検証。受理されたトークンはそのまま出力し、最初の拒否位置以降を再計算。補正サンプリングにより出力分布は元モデルと一致するためロスレス。逐次を並列検証に変えたのが利点。</div></details>
+  <details class="q"><summary>INT4量子化のリスクは？</summary><div class="ans">精度低下で性能が落ちることがある、特に小規模モデルや敏感な層。GPTQ/AWQ等の学習後量子化を少量の較正データで行い、敏感層は高精度を保つ（混合精度）。</div></details>
+
+  <div class="callout c-exam"><span class="t">面接ポイント</span>「KV CacheのVRAMはどう計算するか」「なぜdecodeは遅いか」「vLLMは何をするか」はプラットフォーム職の高頻出。公式を手書きでき、GQA・PagedAttention・Speculative decodingの位置づけを説明でき。</div>
+
+  <div class="notebook" data-day="d4">
+    <div class="nb-head"><b>メモ · Day 4</b><span class="save">自動保存中…</span></div>
+    <textarea class="note" placeholder="今日理解できたこと、疑問に思ったこと、質問したいこと…"></textarea>
+  </div>
+</section>
+
+<!-- ============ DAY 5 ============ -->
+<section class="day" id="d5">
+  <div class="day-head">
+    <div class="day-num" style="background:var(--rose)">D5</div>
+    <div class="day-title"><h2>報酬モデルと RLHF</h2><p class="goal">SFTから人間とのアラインメントへ：報酬モデルの学習、PPOの更新、DPOがRMを省ける理由、reward hackingの罠。</p></div>
+    <label class="done-wrap chk"><input type="checkbox" class="daychk" data-i="4">完了</label>
+  </div>
+
+  <h3 class="sec">1. 核心知識</h3>
+
+  <h4>大規模モデル学習の3段階</h4>
+  <ol>
+    <li><b>事前学習</b>：膨大なテキストでCLM、言語と知識を獲得 → Baseモデル。</li>
+    <li><b>SFT（教師あり微調整）</b>：高品質な指示・回答ペアで、指示を理解し形式に従うことを教える。</li>
+    <li><b>アラインメント（RLHF/DPO）</b>：人間の好みで、より有用・安全・価値に沿った回答にする。</li>
+  </ol>
+
+  <h4>報酬モデル（Reward Model）</h4>
+  <p>人間の好みデータを集める：同じプロンプトに複数の回答を出し、人間が順序付け（chosen &gt; rejected）。RMは回答に点数を付けるよう学習：</p>
+  <div class="formula">L<sub>RM</sub> = −log σ( r<sub>φ</sub>(x, y<sub>w</sub>) − r<sub>φ</sub>(x, y<sub>l</sub>) )</div>
+  <p>これはペアワイズ順序付き損失（Bradley–Terryモデル）。選択された回答の方が高得点になることを目指す。</p>
+
+  <h4>RLHFの全フローとPPO</h4>
+  <ol>
+    <li>SFTモデルをポリシー（actor）と参照モデル（ref）とする。</li>
+    <li>RMで生成回答に点数を付け報酬とする。</li>
+    <li>PPOで報酬を最大化するようポリシーを更新しつつ、KL分散でrefから離れすぎないよう制約：</li>
+  </ol>
+  <div class="formula">max<sub>θ</sub> E[ r<sub>φ</sub>(x,y) − β · KL( π<sub>θ</sub>(y|x) ‖ π<sub>ref</sub>(y|x) ) ]</div>
+  <ul>
+    <li><b>Critic（価値モデル）</b>がベースラインを推定し、PPOは優位関数 A = 報酬 − ベースラインで分散を低減。</li>
+    <li><b>KLペナルティ</b>が「抜け道」を防ぐ——RM高得点だが無意味な出力に退化するのを防ぐ。</li>
+  </ul>
+
+  <h4>DPO：報酬モデルとPPOを省く</h4>
+  <p>DPOは好みデータから直接ポリシーを最適化できることを示した。明示的なRMもRLループも不要：</p>
+  <div class="formula">L<sub>DPO</sub> = −log σ( β log[π<sub>θ</sub>(y<sub>w</sub>|x)/π<sub>ref</sub>(y<sub>w</sub>|x)] − β log[π<sub>θ</sub>(y<sub>l</sub>|x)/π<sub>ref</sub>(y<sub>l</sub>|x)] )</div>
+  <ul>
+    <li>利点：学習が安定、実装が簡単、リソース消費が少ない。</li>
+    <li>欠点：高品質な好みペアに依存、オンライン探索力はRLHFより弱い。GRPO、RLAIFなどの派生手法もある。</li>
+  </ul>
+
+  <h4>Reward hacking / Goodhartの法則</h4>
+  <div class="callout c-warn"><span class="t">よくある追及</span>「指標が目標になると、それは良い指標でなくなる」。モデルはRMの抜け穴を突き（冗長、おべっか）高得点を騙し取る。緩和策：KL制約、RMアンサンブル／敵対的学習、定期的な人間レビュー。</div>
+
+  <h3 class="sec">2. コード演習：RM損失とDPO損失</h3>
+<pre><code class="python">import torch, torch.nn.functional as F
+
+def reward_model_loss(r_w, r_l):
+    """r_w/r_l: 選択／拒否回答のスカラー報酬 (batch,)"""
+    return -F.logsigmoid(r_w - r_l).mean()
+
+def dpo_loss(policy, ref, batch, beta=0.1):
+    """policy/ref: (prompt, response) のlog確率を返す (batch,)"""
+    pw = policy(batch['prompt'], batch['chosen'])
+    pl = policy(batch['prompt'], batch['rejected'])
+    rw = ref(batch['prompt'], batch['chosen'])
+    rl = ref(batch['prompt'], batch['rejected'])
+    logits = beta * ((pw - rw) - (pl - rl))          # 暗黙の報酬差
+    return -F.logsigmoid(logits).mean()
+
+# 直感：DPOはchosenとrejectedの相対log確率差を広げたい
+r = torch.tensor([2.0, 0.5])   # 選択側が高いべき
+print(reward_model_loss(r, torch.tensor([0.3, 1.0])).item())
+</code></pre>
+
+  <h3 class="sec">3. 自測問題</h3>
+  <details class="q"><summary>RLHFの3段階はそれぞれ何をする？</summary><div class="ans">事前学習で言語と知識を獲得。SFTで指示データに従うよう教える。アラインメント段階で人間の好み（RM+PPOまたはDPO）により有用・安全・価値に沿った回答にする。</div></details>
+  <details class="q"><summary>報酬モデルはどう学習する？損失関数は？</summary><div class="ans">人間が順序付けた好みペア（chosen/rejected）を使い、−log σ(r(chosen) − r(rejected)) を最小化し選択回答の得点を高くする。</div></details>
+  <details class="q"><summary>PPOのKLペナルティの役割は？</summary><div class="ans">現在のポリシーが参照モデルから離れすぎないよう制約し、報酬最大化による退化やRM高得点だが人間が認めない回答を防ぎ、学習の安定と言語品質を保つ。</div></details>
+  <details class="q"><summary>DPOがRMとPPOを省ける理由は？</summary><div class="ans">DPOは数式変形によりKL制約付き報酬最大化目標を、ポリシーと参照モデルのlog確率比だけに依存する好み損失へ書き換える。そのため好みペアで直接ポリシーを最適化でき、RM fittingもRLサンプリングループも不要。</div></details>
+  <details class="q"><summary>reward hackingとは？緩和策は？</summary><div class="ans">モデルが報酬モデルの欠陥を突いて高得点を得る（冗長、追従的など）。緩和：KL制約、複数RMのアンサンブル、敵対的学習、人間フィードバックのループ、ルールとモデルの二重検査。</div></details>
+
+  <div class="callout c-exam"><span class="t">面接ポイント</span>「SFT→RLHF→DPOの流れと違い」は現在の大規模モデル職で必須。RM損失とDPO損失を書き、KL項とreward hackingを説明できれば高評価。</div>
+
+  <div class="notebook" data-day="d5">
+    <div class="nb-head"><b>メモ · Day 5</b><span class="save">自動保存中…</span></div>
+    <textarea class="note" placeholder="今日理解できたこと、疑問に思ったこと、質問したいこと…"></textarea>
+  </div>
+</section>
+
+<!-- ============ DAY 6 ============ -->
+<section class="day" id="d6">
+  <div class="day-head">
+    <div class="day-num" style="background:var(--green)">D6</div>
+    <div class="day-title"><h2>計算量と分散学習・推論</h2><p class="goal">計算を計算する：学習FLOPs、VRAMの行き先、DP/TP/PP/ZeROの分割、万枚GPUクラスタと国産算力の意味。</p></div>
+    <label class="done-wrap chk"><input type="checkbox" class="daychk" data-i="5">完了</label>
+  </div>
+
+  <h3 class="sec">1. 核心知識</h3>
+
+  <h4>学習計算量の見積もり（必須）</h4>
+  <div class="formula">学習FLOPs ≈ 6 N D,&nbsp; N＝パラメータ数、D＝学習トークン数</div>
+  <ul>
+    <li>根拠：Forward ≈ 2ND、Backward ≈ 4ND → 合計 ≈ 6ND。</li>
+    <li>例：7Bモデルを1Tトークンで学習 ≈ 6×7e9×1e12 = 6e21 FLOPs。実効1e15 FLOP/sなら理想的 ≈ 6e6秒 ≈ 70日（MFU考慮前）。</li>
+    <li><b>MFU（Model FLOPs Utilization）</b>：実達成算力／ピーク算力。大規模モデルの学習では通常30%〜50%。</li>
+  </ul>
+
+  <h4>学習時のVRAMはどこへ行く？</h4>
+  <ul>
+    <li><b>モデルパラメータ</b>：N × パラメータあたりバイト数（FP16なら2バイト）。</li>
+    <li><b>勾配</b>：パラメータと同オーダー。</li>
+    <li><b>オプティマイザ状態</b>：Adamは1次・2次モーメントを保持しFP32でパラメータの約3〜4倍 → 混合精度学習では最大の塊になりがち。</li>
+    <li><b>活性化</b>：バッチ・系列長・層数と共に増加。勾配チェックポイントで時間と空間をトレードオフ。</li>
+  </ul>
+
+  <h4>分散並列戦略</h4>
+  <table>
+    <tr><th>戦略</th><th>分割対象</th><th>特徴</th></tr>
+    <tr><td>データ並列 DP</td><td>データを分割、各GPUが完全なモデル</td><td>単純、勾配のAll-Reduceが必要。VRAM不足ならZeROと併用</td></tr>
+    <tr><td>テンソル並列 TP</td><td>層内の行列を分割</td><td>ノード内高帯域（NVLink）、通信頻繁</td></tr>
+    <tr><td>パイプライン並列 PP</td><td>層を分割</td><td>ノード間、bubble（気泡）オーバヘッドあり</td></tr>
+    <tr><td>系列並列</td><td>系列次元を分割</td><td>長文脈向け、活性化VRAMを削減</td></tr>
+    <tr><td>ZeRO 1/2/3</td><td>オプティマイザ状態／勾配／パラメータをシャード</td><td>段階的にVRAM節約、ZeRO-3は各GPUがパラメータの一部のみ保持</td></tr>
+    <tr><td>専門家並列 EP</td><td>MoE専門家を各GPUへ分散</td><td>All-to-All通信、負荷分散が必要</td></tr>
+  </table>
+
+  <h4>推論側：何を計算し、どこで詰まるか</h4>
+  <ul>
+    <li><b>メモリ帯域律速</b>：Decodeは1トークン生成ごとに全重みを読む。ボトルネックはVRAM帯域であってFLOPsではない。だから量子化（帯域減）とGQA（KV読み減）が効く。</li>
+    <li><b>主要指標</b>：TTFT（最初のトークンまでの時間）、TPOT（出力1トークンあたり時間）、スループット tokens/s、並列数。</li>
+    <li><b>万枚クラスタ／国産算力</b>：国産チップ（Ascend等）対応は演算子互換、通信ライブラリ、フレームワーク生態系が絡む。具体的なエンジニアリング課題として議論する。</li>
+  </ul>
+
+  <div class="recipe"><span class="t">計算問題の書き方（面接想定）</span>13Bモデル、FP16、300Bトークン学習：① パラメータVRAM = 13e9 × 2 = 26 GB；② Adam状態 ≈ 13e9 × (4+4+4) = 156 GB；③ 学習FLOPs ≈ 6×13e9×300e9 = 2.34e22。まず桁を合わせ、その後ZeRO-3で何枚に分割するかを語る。</div>
+
+  <h3 class="sec">2. コード演習：FLOPsとVRAMの見積もり</h3>
+<pre><code class="python">def estimate_training(flops, params, tokens, bytes_per_param=2):
+    import math
+    total_flops = 6 * params * tokens            # 6ND の経験則
+    params_gb = params * bytes_per_param / 1e9
+    # Adam混合精度: FP32マスター4 + 運動量4 + 分散4 + FP16コピー2 = 14 バイト/パラメータ
+    optim_gb = params * 14 / 1e9
+    return {
+        'train_flops': f'{total_flops:.2e}',
+        'params_gb': round(params_gb, 1),
+        'optimizer_gb': round(optim_gb, 1),
+        'min_gpus_80gb': math.ceil((params_gb + optim_gb) / 80),
+    }
+
+print(estimate_training(None, params=13e9, tokens=300e9))
+# 26GBパラメータ + 182GBオプティマイザ → 80GB 1枚では不可、ZeRO分割／複数GPUが必要
+</code></pre>
+
+  <h3 class="sec">3. 自測問題</h3>
+  <details class="q"><summary>学習FLOPsがなぜ ≈ 6ND なのか？</summary><div class="ans">Forwardはパラメータ・トークンあたり約2回の浮動小数点演算（乗算＋加算）→ 2ND。BackwardはForwardの約2倍 → 4ND。合計 ≈ 6ND。</div></details>
+  <details class="q"><summary>混合精度学習でVRAMの最大の塊はどこ？</summary><div class="ans">オプティマイザ状態。AdamはFP32マスター重み、1次モーメント、2次モーメント、さらにFP16モデルコピーで約14〜16バイト／パラメータとなり、パラメータ本体（2バイト）を大きく上回る。ZeROは主にここを分割する。</div></details>
+  <details class="q"><summary>DP / TP / PPの分割と使い分けは？</summary><div class="ans">DPはデータを分割し各GPU完全モデルで最も単純。TPは行列を分割し通信頻繁、ノード内高帯域向き。PPは層を分割しノード間だがbubbleあり。大規模モデルは3D並列を組み合わせ、さらにZeROと系列並列を重ねる。</div></details>
+  <details class="q"><summary>なぜDecodeは計算律速ではなくメモリ帯域律速か？</summary><div class="ans">1トークン生成には1トークンの行列乗算しかなく計算量は小さいが、全重みをVRAMからチップへ読む必要があり時間はVRAM帯域で決まる。量子化で読むバイトを減らし、GQAでKV読みを減らすことで直接高速化する。</div></details>
+  <details class="q"><summary>ZeRO-1/2/3はそれぞれ何を分割する？</summary><div class="ans">ZeRO-1はオプティマイザ状態、ZeRO-2はさらに勾配、ZeRO-3はさらにモデルパラメータ。段階が上がるほどVRAMを節約するが通信量も増える。</div></details>
+
+  <div class="callout c-exam"><span class="t">面接ポイント</span>プラットフォーム職は「計算リソースを算出できるか」を好む。ホワイトボードで6NDとパラメータ／オプティマイザVRAMを書き、decodeが帯域律速である理由を説明できれば説得力が違う。</div>
+
+  <div class="notebook" data-day="d6">
+    <div class="nb-head"><b>メモ · Day 6</b><span class="save">自動保存中…</span></div>
+    <textarea class="note" placeholder="今日理解できたこと、疑問に思ったこと、質問したいこと…"></textarea>
+  </div>
+</section>
+
+<!-- ============ DAY 7 ============ -->
+<section class="day" id="d7">
+  <div class="day-head">
+    <div class="day-num" style="background:var(--blue)">D7</div>
+    <div class="day-title"><h2>応用と面接直前期</h2><p class="goal">締めくくり：RAG、Agent、評価を一本にし、高頻出問題＋定番の落とし穴（Encoder/Decoder、MHA/GQA/MQA）で通し練習。</p></div>
+    <label class="done-wrap chk"><input type="checkbox" class="daychk" data-i="6">完了</label>
+  </div>
+
+  <h3 class="sec">1. 核心知識</h3>
+
+  <h4>RAG（検索拡張生成）</h4>
+  <ol>
+    <li><b>インデクシング</b>：文書解析 → チャンク分割（サイズと重みのトレードオフ）→ ベクトル化 → ベクトルDBへ保存。</li>
+    <li><b>検索</b>：クエリをベクトル化 → Top-K類似検索。キーワード＋ベクトルのハイブリッド（BM25 + embedding）が頑健。</li>
+    <li><b>拡張生成</b>：必要ならrerankerで並べ替え → プロンプトに組み込み → LLM生成、出典を添付。</li>
+  </ol>
+  <ul>
+    <li>よくある問題：意味を壊すチャンク分割、検索精度不良、「Lost in the Middle」（長文脈の中ほどが無視）、幻覚。改善：クエリ書き換え、複数経路検索、再並べ替え、文脈圧縮。</li>
+  </ul>
+
+  <h4>Agentとツール呼び出し</h4>
+  <ul>
+    <li><b>Function Calling</b>：モデルが構造化されたツール呼び出し引数を出力し、外部が実行して結果を戻す。</li>
+    <li><b>ReAct</b>：Thought → Action → Observation のループで、推論しながらツールを使う。</li>
+    <li><b>計画と反省</b>：タスク分解、Reflexionによる自己訂正、複数Agent協調。</li>
+    <li>運用ポイント：権限管理、サンドボックス分離、失敗時リトライ、コストとレイテンシ。「自動計画・自律実行・サンドボックス分離」という観点で整理するとよい。</li>
+  </ul>
+
+  <h4>評価</h4>
+  <ul>
+    <li>汎用能力：MMLU、GSM8K、HumanEval。アラインメント／安全性：人間評価＋LLM-as-a-judge。</li>
+    <li>RAG評価：検索側はRecall@K、MRR。生成側はfaithfulness（忠実度）、回答関連性。</li>
+  </ul>
+
+  <h3 class="sec">2. 高頻出問題の自測（まず閉じて答え、それから開く）</h3>
+  <div class="callout c-key"><span class="t">回答の規律</span>まず一文で結論、続けて2〜3点展開、できればコード・公式・数字に落とす。分からなければ正直に言い、調べ方を述べる。適当に盛らない。</div>
+
+  <details class="q"><summary>EncoderとDecoderの違いは？（定番の落とし穴）</summary><div class="ans">核心はAttentionの可視性。Encoderは双方向・全文可視・MLM・理解担当。Decoderは因果マスク・過去のみ・CLM・生成担当。現代LLMはほぼDecoder-onlyで、「Transformerである」ことは「encoder-decoder構造を持つ」ことを意味しない。</div></details>
+  <details class="q"><summary>MHA / GQA / MQAの違いは？（定番の落とし穴）</summary><div class="ans">変数はKVヘッド数のみ。MHAは各Qヘッドが専用K/V、GQAはグループでK/V共有、MQAは全Qが1組を共有。KVヘッド数がKV Cacheサイズを決め、GQAは品質がMHAに近くコストがMQAに近い主流選択。</div></details>
+  <details class="q"><summary>なぜ主流LLMはDecoder-onlyか？</summary><div class="ans">生成タスクの統一、強いin-context learning、単純でスケールしやすい、KV Cache推論との相性が良い。</div></details>
+  <details class="q"><summary>なぜ√d<sub>k</sub>で割る？QKVの意味は？</summary><div class="ans">Day 2参照：softmax勾配を安定させる。Q＝クエリ、K＝キー、V＝バリュー。</div></details>
+  <details class="q"><summary>KV CacheのVRAMはどう計算する？なぜボトルネックか？</summary><div class="ans">2×層数×KVヘッド数×ヘッド次元×系列長×バッチ×バイト数。長文脈・高並列では巨大になり、decodeの各stepで読む必要があるため帯域律速になる。</div></details>
+  <details class="q"><summary>RLHFの流れ？DPOがRMを省く理由は？</summary><div class="ans">Day 5参照：SFT → RM+PPO → アラインメント。DPOは目的を好みペアの直接最適化に書き換え、RMもRLループも不要。</div></details>
+  <details class="q"><summary>LoRAの原理とVRAM節約の理由は？</summary><div class="ans">事前学習重みを凍結し、バイパスに低ランク分解 ΔW = BA（r≪d）を挿入して少数パラメータのみ学習。勾配とオプティマイザ状態はA、Bだけに掛かるためVRAMが大幅減。rankが大きいほど表現力が上がるがパラメータも増える。</div></details>
+  <details class="q"><summary>RAGの全工程と、性能が悪い時の切り分けは？</summary><div class="ans">解析→分割→ベクトル化→検索→（再並べ替え）→プロンプト生成→出力。層で分けて切り分け：検索側はRecall@Kで「拾えたか」、生成側はfaithfulnessで「拾えてないか／うまく使えてないか」を見る。</div></details>
+  <details class="q"><summary>Agentと普通のワークフローの違い、ReActとは？</summary><div class="ans">ワークフローは固定手順。Agentはモデルが自律的に計画・ツール選択・反省を繰り返す。ReAct＝Thought/Action/Observationループ。</div></details>
+  <details class="q"><summary>分散学習の並列戦略はどう選ぶ？</summary><div class="ans">DPはデータ分割で最も単純、TPは行列分割でノード内向き、PPは層分割でノード間だがbubbleあり、ZeROはオプティマイザ状態／勾配／パラメータを分割してVRAM節約。大規模モデルは3D並列を組み合わせる。</div></details>
+
+  <h3 class="sec">3. 直前期30分チェックリスト</h3>
+  <div class="recipe"><span class="t">最後にもう一度</span>
+    <ul style="margin:6px 0 0">
+      <li>混同されやすい2問：<b>Encoder/Decoder</b>、<b>MHA/GQA/MQA</b>——反射で答えられるように。</li>
+      <li>4つの公式：Attention、KV Cache VRAM、学習6ND、DPO/RM損失。</li>
+      <li>3つの「なぜ」：なぜDecoder-only、なぜ√d<sub>k</sub>で割る、なぜdecodeが帯域律速。</li>
+      <li>業務に絡める一言：総パラメータ vs 活性化パラメータ（A4B/A24B）、万枚国産クラスタ。</li>
+      <li>心構え：結論先に、その後詳細。分からなければ考え方を語る。明確で正直 &gt; 曖昧な盛り。</li>
+    </ul>
+  </div>
+
+  <div class="notebook" data-day="d7">
+    <div class="nb-head"><b>メモ · Day 7</b><span class="save">自動保存中…</span></div>
+    <textarea class="note" placeholder="今日理解できたこと、疑問に思ったこと、質問したいこと…"></textarea>
+  </div>
+</section>
+
+</main>
+</div>
+
+<button class="backtop" id="backtop" title="トップへ">↑</button>
+<script>
+// --- オフラインPython構文ハイライト（軽量） ---
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function highlightPython(code){
+  var s=esc(code);
+  var kw=/\b(def|class|return|if|else|elif|for|in|while|import|from|as|with|try|except|pass|None|True|False|super|self|lambda|not|and|or|is)\b/g;
+  var store=[];
+  s=s.replace(/(#[^\n]*)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/g,function(m,com,st){
+    var cls=com?'hl-com':'hl-str'; store.push('<span class="'+cls+'">'+m+'</span>');
+    return '\u0001'+(store.length-1)+'\u0001';
+  });
+  s=s.replace(kw,'<span class="hl-kw">$1</span>');
+  s=s.replace(/\b(\d+\.?\d*(?:e-?\d+)?)\b/g,'<span class="hl-num">$1</span>');
+  s=s.replace(/\u0001(\d+)\u0001/g,function(m,i){return store[+i];});
+  return s;
+}
+document.querySelectorAll('pre code').forEach(function(el){
+  if(el.classList.contains('python')) el.innerHTML=highlightPython(el.textContent);
+});
+// --- 進捗 ---
+var chks=[].slice.call(document.querySelectorAll('.daychk'));
+function refresh(){
+  var done=chks.filter(function(c){return c.checked;}).length;
+  document.getElementById('pfill').style.width=(done/7*100)+'%';
+  document.getElementById('pnum').textContent=done+' / 7 日';
+  chks.forEach(function(c,i){
+    var a=document.querySelectorAll('nav.toc a')[i];
+    a.classList.toggle('done',c.checked);
+    a.querySelector('.dot').style.background=c.checked?'currentColor':'transparent';
+  });
+}
+chks.forEach(function(c,i){
+  var k='ai7d_jp_day_'+i;
+  c.checked=localStorage.getItem(k)==='1';
+  c.addEventListener('change',function(){localStorage.setItem(k,c.checked?'1':'0');refresh();});
+});
+refresh();
+// --- 目次ハイライト ---
+var links=[].slice.call(document.querySelectorAll('nav.toc a'));
+var secs=[].slice.call(document.querySelectorAll('.day'));
+var obs=new IntersectionObserver(function(es){
+  es.forEach(function(e){if(e.isIntersecting){
+    links.forEach(function(l){l.classList.remove('active');});
+    var a=links.find(function(l){return l.getAttribute('href')==='#'+e.target.id;}); if(a)a.classList.add('active');
+  }});
+},{rootMargin:'-15% 0px -75% 0px'});
+secs.forEach(function(s){obs.observe(s);});
+// --- ローカル限定メモ ---
+var nbs=[].slice.call(document.querySelectorAll('.notebook'));
+function toast(msg){var t=document.createElement('div');t.className='toast show';t.textContent=msg;document.body.appendChild(t);setTimeout(function(){t.classList.remove('show');setTimeout(function(){t.remove();},300);},2200);}
+nbs.forEach(function(nb){
+  var key='ai7d_jp_note_'+nb.dataset.day;
+  var ta=nb.querySelector('textarea.note');
+  var st=nb.querySelector('.save');
+  var timer;
+  ta.value=localStorage.getItem(key)||'';
+  function saved(){st.textContent='保存済み '+new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});}
+  if(ta.value) saved();
+  ta.addEventListener('input',function(){st.textContent='保存中…';clearTimeout(timer);timer=setTimeout(function(){localStorage.setItem(key,ta.value);saved();},400);});
+});
+function notesToMarkdown(){
+  var list=nbs.map(function(nb){return {day:nb.dataset.day,note:nb.querySelector('textarea.note').value.trim()};}).filter(function(x){return x.note;});
+  if(!list.length) return '';
+  return '# 7日間復習メモ\n\n'+list.map(function(x){return '## '+x.day.toUpperCase()+'\n\n'+x.note;}).join('\n\n')+'\n';
+}
+document.getElementById('btnCopy').onclick=async function(){
+  var md=notesToMarkdown();
+  if(!md){toast('メモがまだありません');return;}
+  try{await navigator.clipboard.writeText(md);toast('クリップボードにコピーしました');}
+  catch(e){var ta=document.createElement('textarea');ta.value=md;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var ok=document.execCommand('copy');ta.remove();toast(ok?'コピーしました':'コピー不可 — .mdをダウンロードしてください');}
+};
+document.getElementById('btnExport').onclick=function(){
+  var md=notesToMarkdown();
+  if(!md){toast('メモがまだありません');return;}
+  var blob=new Blob([md],{type:'text/markdown;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='7day-review-notes.md';a.click();URL.revokeObjectURL(a.href);
+  toast('.mdをダウンロードしました');
+};
+document.getElementById('btnClear').onclick=function(){
+  if(!confirm('すべてのメモを消去しますか？元に戻せません。'))return;
+  nbs.forEach(function(nb){localStorage.removeItem('ai7d_jp_note_'+nb.dataset.day);nb.querySelector('textarea.note').value='';nb.querySelector('.save').textContent='自動保存中…';});
+  toast('メモを消去しました');
+};
+// --- トップへ ---
+var bt=document.getElementById('backtop');
+window.addEventListener('scroll',function(){bt.style.display=window.scrollY>600?'block':'none';});
+bt.onclick=function(){window.scrollTo({top:0,behavior:'smooth'});};
+</script>
+</body>
+</html>
