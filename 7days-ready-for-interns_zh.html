@@ -436,7 +436,7 @@ print(y.shape)   # torch.Size([2, 16, 512])
   <h3 class="sec">3. 自测题</h3>
   <details class="q"><summary>MLM 和 CLM 的区别，各自适配什么架构？</summary><div class="ans">MLM 随机遮挡 token 并预测，能利用双向上下文，配 Encoder-only；CLM 预测下一个 token，只能用上文，配 Decoder-only，天然适配生成。</div></details>
   <details class="q"><summary>为什么现代 LLM 主流是 Decoder-only？</summary><div class="ans">生成任务统一化、in-context learning 强、架构简单易 scale、与 KV Cache 推理配合高效。</div></details>
-  <details class="q"><summary>Chinchilla 相比 Kaplan 的核心修正是什么？</summary><div class="ans">早期工作偏向"参数优先"，Chinchilla 指出在固定算力下模型参数和训练 token 应大致等比例扩大（约每参数 20 token），很多大模型其实训练不足。</div></details>
+  <details class="q"><summary>Chinchilla 相比 Kaplan 的核心修正是什么？</summary><div class="ans"> 早期工作偏向"参数优先"，Chinchilla 指出在固定算力下模型参数和训练 token 应大致等比例扩大（约每参数 20 token），很多大模型其实训练不足。</div></details>
   <details class="q"><summary>MoE 为什么省算力？A24B 是什么意思？</summary><div class="ans">MoE 每个 token 只激活 Top-k 个专家，计算量按激活参数算而非总参数。A24B = Active 24B，即每 token 激活约 240 亿参数，总参数可能远大于此。</div></details>
   <details class="q"><summary>MoE 的代价有哪些？</summary><div class="ans">显存需容纳所有专家参数；路由可能导致负载不均（需辅助损失均衡）；All-to-All 通信开销大；训练不稳定。</div></details>
 
@@ -552,7 +552,7 @@ print(torch.cat(out, dim=-1).shape)   # torch.Size([1, 65])
   </ol>
 
   <h4>奖励模型（Reward Model）</h4>
-  <p>收集人类偏好数据：同一个 prompt 给出多个回答，人工排序（chosen &gt; rejected）。RM 学习给回答打分：</p>
+  <p>收集人类偏好数据：同一个 prompt 给出多个回答，人工排序（chosen > rejected）。RM 学习给回答打分：</p>
   <div class="formula">L<sub>RM</sub> = −log σ( r<sub>φ</sub>(x, y<sub>w</sub>) − r<sub>φ</sub>(x, y<sub>l</sub>) )</div>
   <p>这是成对排序损失（Bradley-Terry 模型），目标是让优选回答的分数高于劣选。</p>
 
@@ -834,7 +834,7 @@ function collectNotes(){
 function notesToMarkdown(){
   const list=collectNotes();
   if(!list.length) return '';
-  return '# 我的温习笔记（7 天手册）\n\n' + list.map(x=>'## '+x.title+'\n\n'+x.note).join('\n\n') + '\n';
+  return '# 我的温习笔记（7 天手册）\n\n' + list.map(x=>`## ${x.title}\n\n${x.note}`).join('\n\n') + '\n';
 }
 async function copyText(txt){
   try{await navigator.clipboard.writeText(txt);return true;}
