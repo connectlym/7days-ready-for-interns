@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7-Day AI Model Crash Course · 中 / 英 / 日</title>
+<style>
+:root{--bg:#ffffff;--page:#f6f7f9;--ink:#1f2328;--muted:#5b6470;--line:#e4e7eb;--blue:#2563eb;--blue-l:#eff4ff;--teal:#0d9488;--teal-l:#e9f7f5;--amber:#b45309;--amber-l:#fdf5e7;--shadow:0 1px 3px rgba(16,24,40,.06)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans","Microsoft YaHei",sans-serif;line-height:1.7}
+.wrap{max-width:960px;margin:0 auto;padding:0 24px}
+header.hero{background:var(--bg);border-bottom:1px solid var(--line);padding:64px 0 52px}
+h1{font-size:34px;line-height:1.25;margin:0 0 14px;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:16px;margin:0 0 24px;max-width:680px}
+.meta{display:flex;gap:8px;flex-wrap:wrap}
+.pill{font-size:12px;color:var(--muted);border:1px solid var(--line);background:var(--page);border-radius:20px;padding:5px 12px}
+.pill b{color:var(--ink)}
+main{padding:44px 0 70px}
+h2{font-size:20px;margin:0 0 18px}
+h2:not(:first-child){margin-top:44px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{display:block;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:22px;text-decoration:none;color:inherit;box-shadow:var(--shadow);transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-3px);border-color:var(--blue)}
+.card .flag{font-size:13px;font-weight:700;color:var(--blue);letter-spacing:.04em}
+.card[data-c="ja"] .flag{color:var(--teal)}
+.card[data-c="zh"] .flag{color:var(--amber)}
+.card h3{font-size:18px;margin:8px 0 6px}
+.card p{font-size:13.5px;color:var(--muted);margin:0}
+.card .file{font-family:Consolas,Monaco,monospace;font-size:11.5px;color:var(--muted);display:block;margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:22px 26px}
+.panel ul{margin:0;padding-left:20px}
+.panel li{margin:7px 0}
+code{background:var(--blue-l);color:var(--blue);border-radius:4px;padding:1px 5px;font-family:Consolas,Monaco,monospace;font-size:.9em}
+table{width:100%;border-collapse:collapse;background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line)}
+th{background:var(--page);font-size:12.5px;color:var(--muted)}
+tr:last-child td{border-bottom:none}
+footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);font-size:12.5px}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <h1>7-Day AI Model Crash Course</h1>
+    <p class="sub">从 RNN 到 LLM 的七天速成手册：架构、代码、Attention、KV Cache、奖励与 RLHF、算力与分布式、RAG / Agent 与面试自测。中 / 英 / 日三个版本，完全离线。</p>
+    <div class="meta">
+      <span class="pill">语言 <b>中文 · English · 日本語</b></span>
+      <span class="pill">代码 <b>PyTorch</b></span>
+      <span class="pill">依赖 <b>零外部依赖</b></span>
+      <span class="pill">笔记 <b>仅存本地浏览器</b></span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <h2>选择语言</h2>
+  <div class="cards">
+    <a class="card" data-c="zh" href="7days-ready-for-interns_zh.html">
+      <div class="flag">中文</div>
+      <h3>AI 模型 7 天温习手册</h3>
+      <p>从 RNN 到 LLM，理论 → 代码 → 自测三层结构。含 39 道可折叠自测题。</p>
+      <span class="file">7days-ready-for-interns_zh.html</span>
+    </a>
+    <a class="card" data-c="en" href="7days-ready-for-interns_en.html">
+      <div class="flag">ENGLISH</div>
+      <h3>7-Day AI Model Crash Course</h3>
+      <p>Seven days from RNN to LLM, with hands-on PyTorch code and self-test questions.</p>
+      <span class="file">7days-ready-for-interns_en.html</span>
+    </a>
+    <a class="card" data-c="ja" href="7days-ready-for-interns_ja.html">
+      <div class="flag">日本語</div>
+      <h3>7日間AIモデル復習ハンドブック</h3>
+      <p>RNN から LLM まで 7 日間。理論・コード・自測の 3 層構成。</p>
+      <span class="file">7days-ready-for-interns_ja.html</span>
+    </a>
+  </div>
+
+  <h2>七天路线</h2>
+  <table>
+    <tr><th>Day</th><th>主题</th><th>Topic</th></tr>
+    <tr><td>1</td><td>RNN → LSTM / GRU → Seq2Seq → Attention</td><td>Sequence modeling to Attention</td></tr>
+    <tr><td>2</td><td>Transformer 拆解：自注意力、多头、RoPE、Pre-LN</td><td>Inside the Transformer</td></tr>
+    <tr><td>3</td><td>LLM 架构与训练：CLM / MLM、Scaling Law、MoE</td><td>LLM architectures and training</td></tr>
+    <tr><td>4</td><td>推理与 KV Cache：prefill / decode、PagedAttention、量化</td><td>Inference and KV Cache</td></tr>
+    <tr><td>5</td><td>奖励模型与 RLHF：RM 损失、PPO、DPO</td><td>Reward modeling and RLHF</td></tr>
+    <tr><td>6</td><td>算力与分布式：6ND、显存、DP / TP / PP / ZeRO</td><td>Compute and distributed training</td></tr>
+    <tr><td>7</td><td>RAG / Agent / 评测 + 面试冲刺</td><td>Applications and interview sprint</td></tr>
+  </table>
+
+  <h2>使用说明</h2>
+  <div class="panel">
+    <ul>
+      <li>单文件 HTML，<b>双击即可打开</b>，无需联网、无需安装。公式用 Unicode + 上下标排版，代码高亮内置轻量脚本。</li>
+      <li>每道自测题<b>先自己答，再展开答案</b>；只看不答等于没复习。</li>
+      <li>每天的笔记框会自动存到<b>本机浏览器</b>（localStorage），不会上传任何地方。三个语言版本使用不同的存储前缀，互不干扰。</li>
+      <li>顶部工具条可复制全部笔记或下载为 <code>.md</code> 备份。换浏览器、无痕模式或清缓存会导致本地笔记丢失，重要内容请自行下载备份。</li>
+      <li><code>Ctrl / Cmd + P</code> 可直接打印成 PDF，打印时保留笔记正文、隐藏工具条。</li>
+    </ul>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">7-Day AI Model Crash Course · 中 / 英 / 日三语版 · MIT License</div>
+</footer>
+</body>
+</html>
