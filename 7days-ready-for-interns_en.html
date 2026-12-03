@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7-Day AI Model Crash Course · From RNN to LLM</title>
+<style>
+:root{
+  --bg:#ffffff; --page:#f6f7f9; --ink:#1f2328; --muted:#5b6470; --line:#e4e7eb;
+  --blue:#2563eb; --blue-l:#eff4ff; --teal:#0d9488; --teal-l:#e9f7f5;
+  --amber:#b45309; --amber-l:#fdf5e7; --purple:#7c3aed; --purple-l:#f4efff;
+  --rose:#be123c; --rose-l:#fff0f4; --green:#15803d; --green-l:#edf8f0;
+  --code-bg:#f6f8fa; --radius:12px; --shadow:0 1px 3px rgba(16,24,40,.06),0 1px 2px rgba(16,24,40,.04);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--page);line-height:1.65;font-size:15px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header.hero{background:var(--bg);border-bottom:1px solid var(--line);padding:44px 0 30px}
+.hero h1{font-size:32px;margin:0 0 8px;letter-spacing:-.5px;font-weight:700}
+.hero .sub{color:var(--muted);font-size:16px;margin:0 0 20px}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px}
+.pill{border:1px solid var(--line);background:var(--page);border-radius:999px;padding:5px 13px;font-size:13px;color:var(--muted)}
+.pill b{color:var(--ink);font-weight:600}
+.progress-box{margin-top:22px;background:var(--blue-l);border:1px solid #d7e3ff;border-radius:var(--radius);padding:14px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.progress-box .label{font-weight:600;font-size:14px}
+.progress-track{flex:1;min-width:200px;height:10px;background:#dbe6ff;border-radius:999px;overflow:hidden}
+.progress-fill{height:100%;width:0;background:var(--blue);border-radius:999px;transition:width .35s ease}
+.progress-num{font-variant-numeric:tabular-nums;font-weight:700;color:var(--blue)}
+.layout{display:grid;grid-template-columns:250px 1fr;gap:28px;padding:28px 0 60px;align-items:start}
+nav.toc{position:sticky;top:20px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+nav.toc h3{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:2px 0 12px}
+nav.toc a{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;margin-bottom:2px}
+nav.toc a:hover{background:var(--page)}
+nav.toc a.active{background:var(--blue-l);color:var(--blue);font-weight:600}
+nav.toc .dot{width:9px;height:9px;border-radius:50%;flex:none;border:1.5px solid currentColor}
+nav.toc a.done .dot{background:currentColor}
+main{min-width:0}
+.day{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:26px 30px 30px;margin-bottom:24px;box-shadow:var(--shadow);scroll-margin-top:20px}
+.day-head{display:flex;align-items:flex-start;gap:14px;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:20px}
+.day-num{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:19px;color:#fff}
+.day-title h2{margin:0 0 3px;font-size:22px;letter-spacing:-.3px}
+.day-title .goal{color:var(--muted);font-size:14px;margin:0}
+.done-wrap{margin-left:auto;flex:none}
+.chk{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);cursor:pointer;user-select:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+.chk input{accent-color:var(--blue);width:15px;height:15px;cursor:pointer}
+h3.sec{font-size:17px;margin:26px 0 12px;padding-left:11px;border-left:3px solid var(--blue)}
+h4{font-size:15px;margin:18px 0 8px;color:var(--ink)}
+p{margin:9px 0}
+ul,ol{margin:9px 0;padding-left:22px}
+li{margin:5px 0}
+code:not(pre code){background:var(--code-bg);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:.9em;font-family:"SFMono-Regular",Consolas,Monaco,monospace}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.55;margin:12px 0}
+pre code{background:none;border:none;padding:0;font-family:"SFMono-Regular",Consolas,Monaco,monospace}
+.hl-kw{color:#7c3aed}.hl-str{color:#0a7c4a}.hl-com{color:#8b949e;font-style:italic}.hl-num{color:#b45309}.hl-fn{color:#185fa5}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+th{background:var(--page);font-weight:600}
+.callout{border-radius:10px;padding:13px 16px;margin:14px 0;font-size:14px;border:1px solid}
+.callout .t{font-weight:700;display:block;margin-bottom:3px}
+.c-key{background:var(--blue-l);border-color:#d7e3ff}.c-key .t{color:var(--blue)}
+.c-warn{background:var(--amber-l);border-color:#f5e2bd}.c-warn .t{color:var(--amber)}
+.c-exam{background:var(--rose-l);border-color:#f6d3de}.c-exam .t{color:var(--rose)}
+.c-tip{background:var(--teal-l);border-color:#c7eae4}.c-tip .t{color:var(--teal)}
+details.q{background:var(--page);border:1px solid var(--line);border-radius:9px;padding:0 14px;margin:8px 0}
+details.q summary{cursor:pointer;padding:11px 0;font-weight:500;list-style:none;display:flex;gap:9px;align-items:flex-start}
+details.q summary::-webkit-details-marker{display:none}
+details.q summary::before{content:"Q";flex:none;width:20px;height:20px;border-radius:6px;background:var(--ink);color:#fff;font-size:11px;display:grid;place-items:center;font-weight:700;margin-top:2px}
+details.q[open] summary::before{content:"A";background:var(--teal)}
+details.q .ans{border-top:1px dashed var(--line);padding:10px 0 14px 29px;color:#374151;font-size:14px}
+.formula{background:#fbfcfe;border:1px solid var(--line);border-left:3px solid var(--teal);border-radius:8px;padding:10px 14px;margin:11px 0;overflow-x:auto;font-family:"SFMono-Regular",Consolas,Monaco,monospace;font-size:14px}
+.formula sub{font-size:.72em}.formula sup{font-size:.72em}
+.recipe{background:var(--green-l);border:1px solid #cbe9d3;border-radius:10px;padding:13px 16px;margin:12px 0;font-size:14px}
+.recipe .t{font-weight:700;color:var(--green);display:block;margin-bottom:5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg)}
+.card h4{margin-top:0}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:20px 0 50px}
+.backtop{position:fixed;right:22px;bottom:22px;width:42px;height:42px;border-radius:50%;background:var(--ink);color:#fff;border:none;cursor:pointer;font-size:18px;box-shadow:var(--shadow);display:none}
+.notebook{margin-top:26px;border:1px solid #d7e3ff;background:#fbfdff;border-radius:10px;padding:15px 17px}
+.notebook .nb-head{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.notebook .nb-head b{font-size:14px}
+.notebook .nb-head .save{font-size:12px;color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums}
+textarea.note{width:100%;min-height:88px;resize:vertical;border:1px solid #cddcf5;border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.6;font-family:inherit;background:#fff;color:var(--ink)}
+textarea.note:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.nb-toolbar{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;margin-bottom:20px;box-shadow:var(--shadow)}
+.nb-toolbar .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.nb-toolbar .nb-title{font-weight:700;font-size:14px;margin-right:4px}
+.nb-toolbar .hint{font-size:12px;color:var(--muted);margin-left:auto;flex-basis:100%}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:7px 13px;font-size:13px;cursor:pointer;font-family:inherit}
+.btn:hover{background:var(--page)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.primary:hover{background:#0f766e}
+.btn.danger{color:var(--rose)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 20px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:860px){.layout{grid-template-columns:1fr}nav.toc{position:static}.grid2{grid-template-columns:1fr}.hero h1{font-size:26px}.day{padding:20px}}
+@media print{
+  body{background:#fff;font-size:12px}header.hero,nav.toc,.backtop,.done-wrap,.nb-toolbar{display:none}
+  .notebook{break-inside:avoid;border:1px solid #ccc;background:#fff}
+  .layout{display:block;padding:0}.day{break-inside:avoid;box-shadow:none;border:1px solid #ccc;margin-bottom:14px;padding:14px}
+  details.q{break-inside:avoid}details.q .ans{display:block}
+  pre{background:#f4f4f4;border:1px solid #ddd}
+}
+.lang-switch{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:13px;font-size:12.5px;color:var(--muted)}
+.lang-switch .lab{font-weight:600;margin-right:2px}
+.lang-switch a{color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:20px;padding:3px 11px;background:var(--bg)}
+.lang-switch a:hover{border-color:var(--blue);color:var(--blue)}
+.lang-switch a.cur{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <h1>7-Day AI Model Crash Course</h1>
+    <p class="sub">From RNN to LLM · Architecture / Code / KV Cache / Attention / Rewards / Caching / Compute / RLHF · With self-test questions</p>
+    <div class="meta">
+      <span class="pill">Suggested time <b>2–3 hours/day</b></span>
+      <span class="pill">Code <b>PyTorch</b></span>
+      <span class="pill">Format <b>Theory → Code → Self-test</b></span>
+      <span class="pill">Goal <b>Internship interview prep</b></span>
+    </div>
+    <div class="lang-switch"><span class="lab">Language</span><a href="index.html">中文</a><a class="cur" href="7days-ready-for-interns_en.html">English</a><a href="7days-ready-for-interns_ja.html">日本語</a></div>
+    <div class="progress-box">
+      <span class="label">Progress</span>
+      <div class="progress-track"><div class="progress-fill" id="pfill"></div></div>
+      <span class="progress-num" id="pnum">0 / 7 days</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap layout">
+<nav class="toc">
+  <h3>7-day roadmap</h3>
+  <a href="#d1" class="active"><span class="dot"></span>Day 1 · RNN → Attention</a>
+  <a href="#d2"><span class="dot"></span>Day 2 · Inside the Transformer</a>
+  <a href="#d3"><span class="dot"></span>Day 3 · LLM Architectures &amp; Training</a>
+  <a href="#d4"><span class="dot"></span>Day 4 · Inference &amp; KV Cache</a>
+  <a href="#d5"><span class="dot"></span>Day 5 · Rewards &amp; RLHF</a>
+  <a href="#d6"><span class="dot"></span>Day 6 · Compute &amp; Distributed Systems</a>
+  <a href="#d7"><span class="dot"></span>Day 7 · Applications &amp; Interview Sprint</a>
+  <h3 style="margin-top:20px">How to use</h3>
+  <p style="font-size:12.5px;color:var(--muted);margin:0">For each self-test, answer first, then expand the answer. Checking "Done" saves progress in this browser only. <b>Ctrl/Cmd + P</b> prints to PDF. Everything is local — no network needed.</p>
+</nav>
+
+<main>
+
+<div class="nb-toolbar" id="nbToolbar">
+  <div class="row">
+    <span class="nb-title">My notes</span>
+    <button class="btn primary" id="btnCopy">Copy all notes</button>
+    <button class="btn" id="btnExport">Download .md</button>
+    <button class="btn danger" id="btnClear">Clear</button>
+  </div>
+  <div class="hint">Notes are saved automatically to this browser only. Nothing is uploaded anywhere. Use "Download .md" to keep a backup.</div>
+</div>
+
+<!-- ============ DAY 1 ============ -->
+<section class="day" id="d1">
+  <div class="day-head">
+    <div class="day-num" style="background:var(--blue)">D1</div>
+    <div class="day-title"><h2>Where sequence modeling begins: from RNN to Attention</h2><p class="goal">Understand <i>why</i> Transformers were needed — derive the pain points of RNNs and the motivation for Attention yourself.</p></div>
+    <label class="done-wrap chk"><input type="checkbox" class="daychk" data-i="0">Done</label>
+  </div>
+
+  <h3 class="sec">1. Core ideas</h3>
+
+  <h4>RNN: recurrent state passing</h4>
+  <p>A recurrent neural network carries history in a hidden state <code>h_t</code>, with parameters shared across time steps:</p>
+  <div class="formula">h<sub>t</sub> = tanh(W<sub>xh</sub> x<sub>t</sub> + W<sub>hh</sub> h<sub>t-1</sub> + b),&nbsp;&nbsp; y<sub>t</sub> = W<sub>hy</sub> h<sub>t</sub></div>
+  <ul>
+    <li><b>Strengths</b>: parameter sharing, handles variable-length sequences, can in principle capture arbitrarily long dependencies.</li>
+    <li><b>Fatal flaw</b>: backpropagation unrolled over time multiplies gradients repeatedly → exponential decay or explosion → <b>long-range dependencies are not learned</b>.</li>
+    <li>Exploding gradients can be softened with gradient clipping; vanishing gradients are structural — the architecture must change.</li>
+  </ul>
+
+  <h4>LSTM / GRU: gating to the rescue</h4>
+  <ul>
+    <li><b>LSTM</b>: adds a cell state <code>c_t</code> (a near-linear path) and three gates — forget <code>f_t</code>, input <code>i_t</code>, output <code>o_t</code> — letting gradients flow through a "shortcut".</li>
+    <li><b>GRU</b>: merges them into a reset gate <code>r_t</code> and update gate <code>z_t</code>; fewer parameters, faster, often on par with LSTM.</li>
+    <li>Reality check: gates control how much information is retained — they ease but don't eliminate long-dependency problems. And <b>time steps are computed sequentially, not in parallel</b> — the key reason Transformers replaced them.</li>
+  </ul>
+
+  <h4>Seq2Seq and the bottleneck</h4>
+  <p>The encoder compresses the whole input into a fixed-length context vector <code>c</code>, and the decoder generates from <code>c</code>. Long sentences don't fit in one vector → information bottleneck.</p>
+
+  <h4>Attention: breaking the bottleneck</h4>
+  <p>Bahdanau (2014): when decoding each word, "align" against all encoder positions and take a dynamic weighted sum instead of relying on a single vector:</p>
+  <div class="formula">c<sub>i</sub> = Σ<sub>j</sub> α<sub>ij</sub> h<sub>j</sub>,&nbsp;&nbsp; α<sub>ij</sub> = exp(score(s<sub>i-1</sub>, h<sub>j</sub>)) / Σ<sub>k</sub> exp(score(s<sub>i-1</sub>, h<sub>k</sub>))</div>
+  <p>Luong later simplified the score to dot-product / bilinear form. Attention became standard.</p>
+
+  <div class="callout c-key"><span class="t">The whole story in one line</span>RNN is sequential → slow and weak on long dependencies → LSTM gates help → Seq2Seq has an information bottleneck → Attention lets every output "see the whole input" → if Attention is this good, why keep the recurrence at all? Enter the Transformer.</div>
+
+  <h3 class="sec">2. Code lab: hand-write an RNN cell</h3>
+<pre><code class="python">import torch
+import torch.nn as nn
+
+class SimpleRNNCell(nn.Module):
+    def __init__(self, input_size, hidden_size):
+        super().__init__()
+        self.W_xh = nn.Linear(input_size, hidden_size)
+        self.W_hh = nn.Linear(hidden_size, hidden_size, bias=False)
+
+    def forward(self, x, h_prev):
+        # x: (batch, input_size), h_prev: (batch, hidden_size)
+        return torch.tanh(self.W_xh(x) + self.W_hh(h_prev))
+
+# Unroll over time by hand (sequential — no parallelism; remember this pain)
+cell = SimpleRNNCell(32, 64)
+h = torch.zeros(4, 64)
+for x_t in torch.randn(10, 4, 32):   # 10 time steps
+    h = cell(x_t, h)
+print(h.shape)   # torch.Size([4, 64])
+</code></pre>
+
+  <h3 class="sec">3. Key numbers / concepts</h3>
+  <div class="grid2">
+    <div class="card"><h4>Three RNN pain points</h4><ol><li>Vanishing/exploding gradients</li><li>Weak long-range dependencies</li><li>Sequential time steps, no parallelism</li></ol></div>
+    <div class="card"><h4>What Attention really is</h4><p>A kind of <b>soft addressing</b>: match a Query against all Keys, turn matches into weights, then take a weighted sum over Values.</p></div>
+  </div>
+
+  <h3 class="sec">4. Self-test</h3>
+  <details class="q"><summary>Why do RNNs suffer from vanishing gradients?</summary><div class="ans">Backpropagation over time multiplies Π ∂h<sub>t</sub>/∂h<sub>t-1</sub>. Activation derivatives (tanh/sigmoid) are &lt; 1 and weight-matrix eigenvalues are often &lt; 1, so the product decays exponentially and distant positions receive almost no gradient signal.</div></details>
+  <details class="q"><summary>Why does LSTM help? What do the three gates do?</summary><div class="ans">The cell state c<sub>t</sub> has a near-linear path (c<sub>t</sub> = f<sub>t</sub> c<sub>t-1</sub> + i<sub>t</sub> ĉ<sub>t</sub>); when the forget gate f<sub>t</sub> ≈ 1, gradients pass almost losslessly. Forget gate: how much old memory to keep; input gate: how much new info to write; output gate: how much of the state to expose.</div></details>
+  <details class="q"><summary>What is Seq2Seq's "information bottleneck"? How does Attention fix it?</summary><div class="ans">Compressing an arbitrarily long input into a fixed-size vector c squeezes out details of long sentences. Attention lets the decoder directly access all encoder hidden states at every step and weight them dynamically, so information need not be packed into one vector.</div></details>
+  <details class="q"><summary>Why is sequential computation the key reason RNNs lost to Transformers?</summary><div class="ans">Step t must wait for step t−1, so GPU parallelism is limited along the time axis. Self-attention computes all positions at once (path length O(1)), speeding up training by orders of magnitude — essential for large-scale pretraining.</div></details>
+
+  <div class="callout c-exam"><span class="t">Interview angle</span>Expect a chain from "RNN gradient problems" to "Attention complexity". Have a one-liner ready: RNN is O(n) sequential steps, Attention is O(n²) but parallel — parallelism traded for compute.</div>
+
+  <div class="notebook" data-day="d1">
+    <div class="nb-head"><b>My notes · Day 1</b><span class="save">Autosaving…</span></div>
+    <textarea class="note" placeholder="What clicked today? What didn't? Questions to ask…"></textarea>
+  </div>
+</section>
+
+<!-- ============ DAY 2 ============ -->
+<section class="day" id="d2">
+  <div class="day-head">
+    <div class="day-num" style="background:var(--teal)">D2</div>
+    <div class="day-title"><h2>Inside the Transformer</h2><p class="goal">Break "Attention Is All You Need" into parts: self-attention, multi-head, positional encoding, FFN, normalization. Nail down Encoder vs Decoder for good.</p></div>
+    <label class="done-wrap chk"><input type="checkbox" class="daychk" data-i="1">Done</label>
+  </div>
+
+  <h3 class="sec">1. Core ideas</h3>
+
+  <h4>Scaled dot-product attention</h4>
+  <div class="formula">Attention(Q, K, V) = softmax( QK<sup>T</sup> / √d<sub>k</sub> ) V</div>
+  <div class="callout c-key"><span class="t">Why divide by √d<sub>k</sub>? (must-know)</span>When d<sub>k</sub> is large, the variance of QK<sup>T</sup> grows with d<sub>k</sub>, pushing values into softmax's saturated region where gradients are tiny. Dividing by √d<sub>k</sub> restores variance to ≈1 and stabilizes training.</div>
+  <ul>
+    <li><b>What are Q / K / V?</b> Q = "what am I looking for", K = "what I am", V = "my content". Q·K gives a match score, softmax turns it into weights, and the weighted sum of V is the output.</li>
+    <li><b>Masking</b>: the decoder uses a causal mask (lower triangle) setting future positions to −∞, so position t sees only ≤ t. This connects straight back to the Encoder/Decoder question.</li>
+  </ul>
+
+  <h4>Multi-head / GQA / MQA</h4>
+  <ul>
+    <li><b>MHA</b>: multiple heads each compute attention in a different subspace, then concatenate and project. MultiHead = Concat(head<sub>1</sub>, …, head<sub>h</sub>) W<sup>O</sup>.</li>
+    <li><b>GQA</b>: group the Q heads; each group shares one K/V pair, reducing KV heads from h to G.</li>
+    <li><b>MQA</b>: all Q heads share a single K/V pair — one KV head.</li>
+    <li>The only variable is <b>the number of KV heads</b> — which directly determines KV Cache size, the heart of inference optimization. G=1 is MQA; G=h is MHA.</li>
+  </ul>
+
+  <h4>Encoder / Decoder / Encoder-Decoder (high priority)</h4>
+  <table>
+    <tr><th>Architecture</th><th>Attention visibility</th><th>Pretraining objective</th><th>Examples</th><th>Good at</th></tr>
+    <tr><td>Encoder-only</td><td>Bidirectional, whole sentence</td><td>MLM (masked LM)</td><td>BERT, RoBERTa</td><td>Understanding, classification, retrieval</td></tr>
+    <tr><td>Decoder-only</td><td>Causal mask, past only</td><td>CLM (next-token prediction)</td><td>GPT, LLaMA, Qwen</td><td>Generation, dialogue — mainstream LLMs</td></tr>
+    <tr><td>Encoder-Decoder</td><td>Bidirectional encode + causal decode + cross-attention</td><td>Seq2Seq denoising</td><td>T5, BART, original Transformer</td><td>Translation, summarization</td></tr>
+  </table>
+  <div class="callout c-warn"><span class="t">Model answer (memorize this)</span>"All LLMs are in the Transformer family, but modern LLMs are overwhelmingly decoder-only — they keep only the decoder stack. The core difference between encoder and decoder is the attention mask: the encoder is bidirectional for understanding, the decoder is causally masked for generation. So 'is a Transformer' ≠ 'has an encoder-decoder structure'."</div>
+
+  <h4>Positional encoding</h4>
+  <ul>
+    <li>Attention is permutation-invariant, so position information must be injected explicitly.</li>
+    <li><b>Absolute</b>: sinusoidal functions or learned embeddings.</li>
+    <li><b>RoPE (rotary positional embedding)</b>: rotate Q and K by position so inner products depend only on relative position, with good length extrapolation — used widely in LLaMA, Qwen and others.</li>
+  </ul>
+  <div class="formula">f(q, m) = q·e<sup>imθ</sup>, i.e. a 2D rotation [cos mθ, −sin mθ; sin mθ, cos mθ] applied to (q<sub>1</sub>, q<sub>2</sub>)</div>
+
+  <h4>FFN / LayerNorm / residual</h4>
+  <ul>
+    <li>FFN: a two-layer MLP applying a point-wise nonlinearity, often with intermediate dimension 4× the hidden size — it holds most of the model's parameters.</li>
+    <li>Residual connections + LayerNorm stabilize deep training. <b>Pre-LN</b> (LN before the sublayer) is more stable than Post-LN and dominates modern LLMs.</li>
+  </ul>
+
+  <h3 class="sec">2. Code lab: self-attention + RoPE from scratch</h3>
+<pre><code class="python">import torch, torch.nn as nn, torch.nn.functional as F
+
+def scaled_dot_product_attention(Q, K, V, causal=False):
+    # Q,K,V: (batch, heads, seq, d_k)
+    d_k = Q.size(-1)
+    scores = Q @ K.transpose(-2, -1) / (d_k ** 0.5)   # scale: essential
+    if causal:
+        mask = torch.tril(torch.ones(scores.size(-2), scores.size(-1))).bool()
+        scores = scores.masked_fill(~mask, float('-inf'))  # causal mask
+    attn = F.softmax(scores, dim=-1)
+    return attn @ V, attn
+
+def apply_rope(x, positions, theta=10000.0):
+    # x: (batch, heads, seq, d), d even
+    d = x.size(-1)
+    inv_freq = 1.0 / (theta ** (torch.arange(0, d, 2).float() / d))
+    ang = positions.float().unsqueeze(-1) * inv_freq      # (seq, d/2)
+    cos, sin = torch.cos(ang), torch.sin(ang)
+    x1, x2 = x[..., 0::2], x[..., 1::2]
+    out = torch.stack([x1*cos - x2*sin, x1*sin + x2*cos], dim=-1)
+    return out.flatten(-2)   # stitch back after rotation
+
+class MultiHeadAttention(nn.Module):
+    def __init__(self, d_model, n_heads):
+        super().__init__()
+        self.h, self.d_k = n_heads, d_model // n_heads
+        self.qkv = nn.Linear(d_model, 3*d_model)
+        self.proj = nn.Linear(d_model, d_model)
+    def forward(self, x, causal=False):
+        b, s, _ = x.shape
+        q, k, v = self.qkv(x).chunk(3, dim=-1)          # three projections
+        q, k, v = [t.view(b, s, self.h, self.d_k).transpose(1, 2) for t in (q,k,v)]
+        pos = torch.arange(s)
+        q, k = apply_rope(q, pos), apply_rope(k, pos)   # RoPE on Q/K only
+        out, w = scaled_dot_product_attention(q, k, v, causal)
+        return self.proj(out.transpose(1,2).contiguous().view(b, s, -1)), w
+
+mha = MultiHeadAttention(512, 8)
+y, attn_w = mha(torch.randn(2, 16, 512), causal=True)
+print(y.shape, attn_w.shape)   # [2,16,512] [2,8,16,16]
+</code></pre>
+
+  <h3 class="sec">3. Self-test</h3>
+  <details class="q"><summary>Why divide by √d<sub>k</sub>?</summary><div class="ans">See the callout above: prevent dot-product variance from growing with dimension, which would saturate softmax and vanish gradients.</div></details>
+  <details class="q"><summary>What do Q, K and V mean intuitively?</summary><div class="ans">Q = query (what information I want), K = key (index of what I can offer), V = value (the actual content). Q·K yields a match score, softmax normalizes it into weights, and the weighted sum of V is the output.</div></details>
+  <details class="q"><summary>Why is RoPE effective? Its edge over absolute positional encoding?</summary><div class="ans">Rotating Q/K makes attention scores depend only on relative token positions, keeping absolute-position modeling while generalizing on relative positions; length extrapolation (longer contexts) is better.</div></details>
+  <details class="q"><summary>Pre-LN vs Post-LN?</summary><div class="ans">Post-LN: LN after the residual addition (original Transformer). Pre-LN: LN before the sublayer input. Pre-LN has more stable gradients, is less likely to collapse at depth, and depends less on warmup — the modern default.</div></details>
+  <details class="q"><summary>Encoder vs Decoder — a classic interview trap.</summary><div class="ans">Core: attention visibility + training objective. Encoder is bidirectional with MLM for understanding; Decoder is causally masked with CLM for generation. Modern LLMs are mostly decoder-only, so "LLM is a Transformer" does not mean "has an encoder-decoder structure".</div></details>
+
+  <div class="callout c-exam"><span class="t">Interview angle</span>This day is almost guaranteed: √d<sub>k</sub>, meaning of QKV, MHA/GQA/MQA, Encoder/Decoder, RoPE. Be able to explain each in 2–3 sentences and write the core code.</div>
+
+  <div class="notebook" data-day="d2">
+    <div class="nb-head"><b>My notes · Day 2</b><span class="save">Autosaving…</span></div>
+    <textarea class="note" placeholder="What clicked today? What didn't? Questions to ask…"></textarea>
+  </div>
+</section>
+
+<!-- ============ DAY 3 ============ -->
+<section class="day" id="d3">
+  <div class="day-head">
+    <div class="day-num" style="background:var(--purple)">D3</div>
+    <div class="day-title"><h2>LLM architectures and training paradigms</h2><p class="goal">Stack Transformers into a large model: three pretraining objectives, Scaling Law, mainstream architectures, MoE.</p></div>
+    <label class="done-wrap chk"><input type="checkbox" class="daychk" data-i="2">Done</label>
+  </div>
+
+  <h3 class="sec">1. Core ideas</h3>
+
+  <h4>Three pretraining objectives</h4>
+  <table>
+    <tr><th>Objective</th><th>What it does</th><th>Architecture</th><th>Examples</th></tr>
+    <tr><td>CLM (causal LM)</td><td>Predict the next token, past only</td><td>Decoder-only</td><td>GPT, LLaMA</td></tr>
+    <tr><td>MLM (masked LM)</td><td>Mask ~15% of tokens and predict them</td><td>Encoder-only</td><td>BERT</td></tr>
+    <tr><td>Seq2Seq / denoising</td><td>Corrupt the input, reconstruct the original</td><td>Encoder-Decoder</td><td>T5, BART</td></tr>
+  </table>
+
+  <h4>Why are modern LLMs almost all decoder-only?</h4>
+  <ul>
+    <li>The pretraining objective (next-token prediction) naturally unifies every task as "generation", and few-shot / in-context learning works well.</li>
+    <li>Simpler architecture scales more easily; causal masks pair efficiently with KV Cache inference.</li>
+    <li>Encoder-only is strong at understanding but can't generate; Encoder-Decoder is complex and expensive to train — both are at a disadvantage for general generation.</li>
+  </ul>
+
+  <h4>Scaling Law and emergence</h4>
+  <ul>
+    <li><b>Scaling Law</b>: loss falls as a power law in parameters N, data D and compute C. Kaplan and Chinchilla give different optimal N–D allocations; Chinchilla argues data should scale with parameters (~20 tokens per parameter).</li>
+    <li><b>Emergent abilities</b>: capabilities like multi-step reasoning and in-context learning appear suddenly once scale crosses a threshold.</li>
+  </ul>
+
+  <h4>Mainstream architectures at a glance</h4>
+  <ul>
+    <li><b>LLaMA family</b>: decoder-only, Pre-LN, RMSNorm, RoPE, SwiGLU, GQA (in larger models).</li>
+    <li><b>Qwen family</b>: LLaMA-like, long-context support, open-sourced in many sizes.</li>
+    <li>MoE naming worth knowing: A4B / A24B style names — the "A" stands for active parameters per token (see MoE below).</li>
+  </ul>
+
+  <h4>MoE (mixture of experts)</h4>
+  <div class="formula">MoE(x) = Σ<sub>i=1..k</sub> g<sub>i</sub>(x) · E<sub>i</sub>(x),&nbsp; where g is the routing gate and only Top-k experts activate</div>
+  <ul>
+    <li><b>Sparsity</b>: enormous total parameters (e.g. 438B) but only a fraction active per token (e.g. 24B) → more model capacity for less compute.</li>
+    <li><b>A24B</b> means "Active 24 Billion" — the number of parameters activated per token. Be ready to explain it.</li>
+    <li>Costs: VRAM must hold all experts, load balancing is hard, distributed communication is complex.</li>
+  </ul>
+
+  <h3 class="sec">2. Code lab: minimal LLM blocks + MoE layer</h3>
+<pre><code class="python">import torch, torch.nn as nn, torch.nn.functional as F
+
+class RMSNorm(nn.Module):
+    def __init__(self, d, eps=1e-6):
+        super().__init__(); self.w = nn.Parameter(torch.ones(d)); self.eps = eps
+    def forward(self, x):
+        return x * torch.rsqrt(x.pow(2).mean(-1, keepdim=True) + self.eps) * self.w
+
+class SwiGLU(nn.Module):
+    def __init__(self, d, hidden):
+        super().__init__(); self.gate = nn.Linear(d, hidden); self.up = nn.Linear(d, hidden); self.down = nn.Linear(hidden, d)
+    def forward(self, x):
+        return self.down(F.silu(self.gate(x)) * self.up(x))
+
+class Expert(nn.Module):
+    def __init__(self, d, hidden):
+        super().__init__(); self.net = SwiGLU(d, hidden)
+    def forward(self, x): return self.net(x)
+
+class MoELayer(nn.Module):
+    def __init__(self, d, hidden, n_experts=8, top_k=2):
+        super().__init__()
+        self.experts = nn.ModuleList([Expert(d, hidden) for _ in range(n_experts)])
+        self.router = nn.Linear(d, n_experts); self.k = top_k
+    def forward(self, x):
+        # x: (b, s, d)
+        logits = self.router(x)                              # (b,s,E)
+        topk = torch.topk(logits, self.k, dim=-1)
+        weights = F.softmax(topk.values, dim=-1)             # keep top-k only
+        out = torch.zeros_like(x)
+        for i, expert in enumerate(self.experts):
+            mask = (topk.indices == i).any(-1)               # positions picking expert i
+            if mask.any():
+                sel = torch.nonzero(mask, as_tuple=True)
+                w = weights[sel][(topk.indices[sel] == i).nonzero().squeeze()]
+                out[sel] += expert(x[sel]) * w.unsqueeze(-1)
+        return out
+
+moe = MoELayer(512, 2048)
+y = moe(torch.randn(2, 16, 512))
+print(y.shape)   # torch.Size([2, 16, 512])
+</code></pre>
+  <div class="callout c-tip"><span class="t">Bonus point</span>Being able to distinguish "total parameters vs active parameters" and explain A4B / A24B style naming shows you understand the engineering trade-off.</div>
+
+  <h3 class="sec">3. Self-test</h3>
+  <details class="q"><summary>MLM vs CLM — which architecture does each fit?</summary><div class="ans">MLM masks tokens and predicts them, using bidirectional context, paired with Encoder-only. CLM predicts the next token using past only, paired with Decoder-only, a natural fit for generation.</div></details>
+  <details class="q"><summary>Why is decoder-only the mainstream choice for modern LLMs?</summary><div class="ans">Unified generation tasks, strong in-context learning, simpler and easy to scale, and efficient pairing with KV Cache inference.</div></details>
+  <details class="q"><summary>What did Chinchilla correct versus Kaplan?</summary><div class="ans">Earlier work favored "parameters first"; Chinchilla showed that at fixed compute, model parameters and training tokens should scale roughly proportionally (~20 tokens/parameter), and many large models were undertrained.</div></details>
+  <details class="q"><summary>Why does MoE save compute? What does A24B mean?</summary><div class="ans">MoE activates only Top-k experts per token, so compute is counted by active parameters, not total parameters. A24B = Active 24B, about 24 billion parameters activated per token; total parameters can be far larger.</div></details>
+  <details class="q"><summary>What are the costs of MoE?</summary><div class="ans">VRAM must hold every expert; imbalanced routing (needs auxiliary loss); expensive All-to-All communication; less stable training.</div></details>
+
+  <div class="notebook" data-day="d3">
+    <div class="nb-head"><b>My notes · Day 3</b><span class="save">Autosaving…</span></div>
+    <textarea class="note" placeholder="What clicked today? What didn't? Questions to ask…"></textarea>
+  </div>
+</section>
+
+<!-- ============ DAY 4 ============ -->
+<section class="day" id="d4">
+  <div class="day-head">
+    <div class="day-num" style="background:var(--amber)">D4</div>
+    <div class="day-title"><h2>Inference and KV Cache</h2><p class="goal">Understand what actually happens during generation: prefill/decode, the KV Cache memory bill, PagedAttention, caching tricks and quantization. The most hands-on day for platform roles.</p></div>
+    <label class="done-wrap chk"><input type="checkbox" class="daychk" data-i="3">Done</label>
+  </div>
+
+  <h3 class="sec">1. Core ideas</h3>
+
+  <h4>Two phases of autoregressive generation</h4>
+  <ul>
+    <li><b>Prefill</b>: process the whole prompt at once, computing Q/K/V for all input tokens in parallel, producing the first token. Compute-bound.</li>
+    <li><b>Decode</b>: generate one token at a time; each step computes only the new token's Q and reuses historical K/V. Memory-bandwidth-bound — the bottleneck is moving weights and KV Cache from VRAM to the compute units.</li>
+  </ul>
+
+  <h4>KV Cache and its memory bill (must-know)</h4>
+  <p>With causal masking, the K/V of already-generated tokens never change. Cache them to avoid recomputing the whole sequence at every step:</p>
+  <div class="formula">KV Cache VRAM = 2 × n<sub>layers</sub> × n<sub>kv_heads</sub> × d<sub>head</sub> × seq_len × batch × bytes_per_element</div>
+  <ul>
+    <li>The <b>2</b> is one copy each for K and V; <b>n<sub>kv_heads</sub></b> is where GQA/MQA pay off — dropping h to G or 1 shrinks memory linearly.</li>
+    <li>Example: 32 layers, 8 KV heads, head dim 128, seq 4096, batch 16, FP16 (2 bytes) → 2×32×8×128×4096×16×2 ≈ <b>8.6 GB</b> of KV Cache alone.</li>
+    <li>Bottom line: with long contexts and high concurrency, KV Cache is the main VRAM consumer and directly caps how many concurrent requests you can serve.</li>
+  </ul>
+
+  <h4>The caching &amp; inference optimization toolbox</h4>
+  <table>
+    <tr><th>Technique</th><th>Solves</th><th>Core idea</th></tr>
+    <tr><td><b>MQA / GQA</b></td><td>KV Cache too large</td><td>Fewer KV heads; multiple Q heads share K/V</td></tr>
+    <tr><td><b>PagedAttention</b></td><td>VRAM fragmentation and waste</td><td>Borrow OS paging: store KV Cache in blocks, allocate on demand — the core of vLLM</td></tr>
+    <tr><td><b>Continuous batching</b></td><td>Slowest-request bottleneck in static batches</td><td>Free a slot as soon as a request finishes; admit new requests dynamically</td></tr>
+    <tr><td><b>Speculative decoding</b></td><td>Slow sequential decode</td><td>A small model drafts several tokens, the large model verifies in parallel — lossless speedup</td></tr>
+    <tr><td><b>Prompt / Prefix caching</b></td><td>Repeated long prefixes</td><td>Cache KV of system prompts or dialogue prefixes; reuse instead of recomputing</td></tr>
+    <tr><td><b>Quantization (GPTQ/AWQ/INT8/INT4)</b></td><td>Large weights, tight bandwidth</td><td>Lower weight/activation precision to save VRAM and bandwidth</td></tr>
+  </table>
+  <div class="callout c-key"><span class="t">Unify the "caching" thread</span>In interviews "cache" can mean several things: ① KV Cache (reuse historical K/V) ② Prefix/Prompt caching (reuse shared prefixes) ③ PagedAttention (manage KV VRAM) ④ Speculative decoding (draft + verify instead of step-by-step). Ask which one is meant before diving in.</div>
+
+  <h4>FlashAttention (awareness level)</h4>
+  <p>Standard Attention writes the N×N score matrix to VRAM and reads it back — expensive IO. FlashAttention uses tiling to compute in SRAM without materializing the full matrix, cutting memory from O(N²) to O(N) and running faster.</p>
+
+  <h3 class="sec">2. Code lab: a generation loop with KV Cache</h3>
+<pre><code class="python">import torch
+
+class KVCache:
+    """Keep one (k, v) per layer, concatenated along the sequence dim."""
+    def __init__(self, n_layers):
+        self.cache = [None] * n_layers
+    def update(self, layer_i, k, v):
+        # k,v: (batch, heads, 1, d) — the new token
+        if self.cache[layer_i] is None:
+            self.cache[layer_i] = (k, v)
+        else:
+            pk, pv = self.cache[layer_i]
+            self.cache[layer_i] = (torch.cat([pk, k], dim=-2), torch.cat([pv, v], dim=-2))
+        return self.cache[layer_i]
+
+def generate_step(model, token, cache):
+    logits = model.forward_with_cache(token, cache)   # Q for the new token only
+    return logits[:, -1].argmax(dim=-1)               # greedy next token
+
+# Two phases: prefill handles the full prompt; decode appends step by step
+prompt = torch.randint(0, 32000, (1, 128))
+cache = KVCache(n_layers=32)
+# prefill: feed the whole prompt at once, filling the cache
+logits = model.forward_with_cache(prompt, cache)
+next_tok = logits[:, -1].argmax(dim=-1, keepdim=True)
+out = [next_tok]
+for _ in range(64):                                    # decode: one token per step
+    next_tok = generate_step(model, next_tok, cache)
+    out.append(next_tok)
+print(torch.cat(out, dim=-1).shape)   # torch.Size([1, 65])
+</code></pre>
+
+  <h3 class="sec">3. Self-test</h3>
+  <details class="q"><summary>Prefill vs Decode — what's the bottleneck of each?</summary><div class="ans">Prefill processes the whole prompt in parallel and is compute-bound; Decode goes token by token reusing KV Cache and is memory-bandwidth-bound. Their optimizations differ.</div></details>
+  <details class="q"><summary>Write the KV Cache VRAM formula and explain how GQA reduces it.</summary><div class="ans">2 × layers × KV heads × head dim × seq len × batch × bytes. GQA reduces KV heads from h to G (≪ h), shrinking n<sub>kv_heads</sub> in the formula and thus memory linearly.</div></details>
+  <details class="q"><summary>What problem does PagedAttention solve?</summary><div class="ans">Traditional KV Cache pre-allocates contiguous VRAM, causing fragmentation and waste. PagedAttention, like OS paging, splits KV into fixed-size blocks stored non-contiguously and allocated on demand, greatly improving VRAM utilization and concurrency (the core of vLLM).</div></details>
+  <details class="q"><summary>Why is speculative decoding "lossless"?</summary><div class="ans">A small model drafts k tokens and the large model verifies them in one forward pass. Accepted tokens are emitted directly; after the first rejection everything is recomputed. With corrected sampling the output distribution matches the original model — hence lossless, with serial decode turned into parallel verification.</div></details>
+  <details class="q"><summary>What's the risk of INT4 quantization?</summary><div class="ans">Reduced precision can hurt quality, especially for small models or sensitive layers. Post-training quantization methods such as GPTQ/AWQ use a small calibration set; sensitive layers can stay higher precision (mixed precision).</div></details>
+
+  <div class="callout c-exam"><span class="t">Interview angle</span>"How do you compute KV Cache memory", "why is decode slow", "what does vLLM do" are frequent in platform roles. Be able to derive the formula and place GQA, PagedAttention and speculative decoding correctly.</div>
+
+  <div class="notebook" data-day="d4">
+    <div class="nb-head"><b>My notes · Day 4</b><span class="save">Autosaving…</span></div>
+    <textarea class="note" placeholder="What clicked today? What didn't? Questions to ask…"></textarea>
+  </div>
+</section>
+
+<!-- ============ DAY 5 ============ -->
+<section class="day" id="d5">
+  <div class="day-head">
+    <div class="day-num" style="background:var(--rose)">D5</div>
+    <div class="day-title"><h2>Reward models and RLHF</h2><p class="goal">From SFT to human alignment: how a reward model is trained, how PPO updates, why DPO removes the RM, and the trap of reward hacking.</p></div>
+    <label class="done-wrap chk"><input type="checkbox" class="daychk" data-i="4">Done</label>
+  </div>
+
+  <h3 class="sec">1. Core ideas</h3>
+
+  <h4>Three stages of training an LLM</h4>
+  <ol>
+    <li><b>Pretraining</b>: CLM on massive text → language and knowledge → Base model.</li>
+    <li><b>SFT (supervised fine-tuning)</b>: high-quality instruction–response pairs teach the model to follow instructions and formats.</li>
+    <li><b>Alignment (RLHF/DPO)</b>: human preferences make answers more helpful, safe and value-aligned.</li>
+  </ol>
+
+  <h4>Reward Model (RM)</h4>
+  <p>Collect human preference data: several answers to the same prompt, ranked by humans (chosen &gt; rejected). The RM learns to score answers:</p>
+  <div class="formula">L<sub>RM</sub> = −log σ( r<sub>φ</sub>(x, y<sub>w</sub>) − r<sub>φ</sub>(x, y<sub>l</sub>) )</div>
+  <p>This is a pairwise ranking loss (Bradley–Terry model): the preferred answer should score higher.</p>
+
+  <h4>The full RLHF pipeline and PPO</h4>
+  <ol>
+    <li>The SFT model serves as both policy (actor) and reference model.</li>
+    <li>The RM scores generated answers, providing the reward.</li>
+    <li>PPO updates the policy to maximize reward while a KL term prevents drifting too far from the reference:</li>
+  </ol>
+  <div class="formula">max<sub>θ</sub> E[ r<sub>φ</sub>(x,y) − β · KL( π<sub>θ</sub>(y|x) ‖ π<sub>ref</sub>(y|x) ) ]</div>
+  <ul>
+    <li><b>Critic (value model)</b> estimates a baseline; PPO uses the advantage A = reward − baseline to reduce variance.</li>
+    <li>The <b>KL penalty</b> stops the model from "gaming the system" — outputting high-RM-score but meaningless content.</li>
+  </ul>
+
+  <h4>DPO: no reward model, no PPO</h4>
+  <p>DPO shows preference data can directly optimize the policy, without an explicit RM or RL loop:</p>
+  <div class="formula">L<sub>DPO</sub> = −log σ( β log[π<sub>θ</sub>(y<sub>w</sub>|x)/π<sub>ref</sub>(y<sub>w</sub>|x)] − β log[π<sub>θ</sub>(y<sub>l</sub>|x)/π<sub>ref</sub>(y<sub>l</sub>|x)] )</div>
+  <ul>
+    <li>Pros: stable training, simple implementation, lower resource cost.</li>
+    <li>Cons: depends on high-quality preference pairs, weaker online exploration than RLHF; variants include GRPO and RLAIF.</li>
+  </ul>
+
+  <h4>Reward hacking / Goodhart's law</h4>
+  <div class="callout c-warn"><span class="t">Common follow-up</span>"When a measure becomes a target, it ceases to be a good measure." Models learn to exploit RM flaws (verbosity, sycophancy) to earn high scores. Mitigations: KL constraints, RM ensembles/adversarial training, periodic human review.</div>
+
+  <h3 class="sec">2. Code lab: RM loss and DPO loss</h3>
+<pre><code class="python">import torch, torch.nn.functional as F
+
+def reward_model_loss(r_w, r_l):
+    """r_w/r_l: scalar rewards for chosen/rejected answers (batch,)"""
+    return -F.logsigmoid(r_w - r_l).mean()
+
+def dpo_loss(policy, ref, batch, beta=0.1):
+    """policy/ref: return log-prob of a (prompt, response) pair (batch,)"""
+    pw = policy(batch['prompt'], batch['chosen'])
+    pl = policy(batch['prompt'], batch['rejected'])
+    rw = ref(batch['prompt'], batch['chosen'])
+    rl = ref(batch['prompt'], batch['rejected'])
+    logits = beta * ((pw - rw) - (pl - rl))          # implicit reward gap
+    return -F.logsigmoid(logits).mean()
+
+# Intuition: DPO wants a larger relative log-prob gap for chosen vs rejected
+r = torch.tensor([2.0, 0.5])   # preferred score should be higher
+print(reward_model_loss(r, torch.tensor([0.3, 1.0])).item())
+</code></pre>
+
+  <h3 class="sec">3. Self-test</h3>
+  <details class="q"><summary>What happens in the three RLHF stages?</summary><div class="ans">Pretraining learns language and knowledge; SFT teaches instruction following and format with instruction data; alignment uses human preferences (RM+PPO or DPO) to make answers helpful, safe and value-aligned.</div></details>
+  <details class="q"><summary>How is a reward model trained? What's the loss?</summary><div class="ans">Using human-ranked preference pairs (chosen/rejected), minimize −log σ(r(chosen) − r(rejected)) so the preferred answer scores higher.</div></details>
+  <details class="q"><summary>What does the KL term in PPO do?</summary><div class="ans">It constrains the policy from drifting too far from the reference model, preventing degradation from reward maximization and responses that score high with the RM but are rejected by humans — keeping training stable and language quality high.</div></details>
+  <details class="q"><summary>Why can DPO drop the reward model and PPO?</summary><div class="ans">DPO algebraically rewrites the KL-constrained reward-maximization objective into a preference loss over the policy-to-reference log-probability ratio, optimizing directly on preference pairs — no RM fitting and no RL sampling loop.</div></details>
+  <details class="q"><summary>What is reward hacking? How to mitigate?</summary><div class="ans">The model exploits reward-model flaws to earn high scores without actually improving (verbosity, flattery). Mitigate with KL constraints, RM ensembles, adversarial training, a human feedback loop, and joint rule-based plus model-based checks.</div></details>
+
+  <div class="callout c-exam"><span class="t">Interview angle</span>"The SFT → RLHF → DPO pipeline and their differences" is a current must-ask. Writing down the RM and DPO losses and explaining the KL term and reward hacking puts you in the top tier.</div>
+
+  <div class="notebook" data-day="d5">
+    <div class="nb-head"><b>My notes · Day 5</b><span class="save">Autosaving…</span></div>
+    <textarea class="note" placeholder="What clicked today? What didn't? Questions to ask…"></textarea>
+  </div>
+</section>
+
+<!-- ============ DAY 6 ============ -->
+<section class="day" id="d6">
+  <div class="day-head">
+    <div class="day-num" style="background:var(--green)">D6</div>
+    <div class="day-title"><h2>Compute and distributed training / inference</h2><p class="goal">Do the math: training FLOPs, where VRAM goes, how DP/TP/PP/ZeRO slice a model, and what ten-thousand-GPU clusters and domestic chips mean.</p></div>
+    <label class="done-wrap chk"><input type="checkbox" class="daychk" data-i="5">Done</label>
+  </div>
+
+  <h3 class="sec">1. Core ideas</h3>
+
+  <h4>Estimating training compute (must-know)</h4>
+  <div class="formula">Training FLOPs ≈ 6 N D,&nbsp; where N = parameter count, D = training tokens</div>
+  <ul>
+    <li>Source: forward pass ≈ 2ND, backward ≈ 4ND → about 6ND total.</li>
+    <li>Example: a 7B model trained on 1T tokens ≈ 6×7e9×1e12 = 6e21 FLOPs. At an effective 1e15 FLOP/s, ideal time ≈ 6e6 s ≈ 70 days (before MFU reality).</li>
+    <li><b>MFU (model FLOPs utilization)</b>: achieved compute / peak compute; typically 30%–50% for large-model training.</li>
+  </ul>
+
+  <h4>Where does training VRAM go?</h4>
+  <ul>
+    <li><b>Model parameters</b>: N × bytes per parameter (2 bytes in FP16).</li>
+    <li><b>Gradients</b>: same order as parameters.</li>
+    <li><b>Optimizer states</b>: Adam stores first and second moments, ~3–4× the parameters in FP32 → often the largest chunk in mixed-precision training.</li>
+    <li><b>Activations</b>: grow with batch, sequence length and layers; gradient checkpointing trades time for space.</li>
+  </ul>
+
+  <h4>Distributed parallelism strategies</h4>
+  <table>
+    <tr><th>Strategy</th><th>What it slices</th><th>Characteristics</th></tr>
+    <tr><td>Data parallel (DP)</td><td>Data; each GPU has a full model</td><td>Simple, needs All-Reduce for gradients; pair with ZeRO when VRAM is short</td></tr>
+    <tr><td>Tensor parallel (TP)</td><td>Matrices within a layer</td><td>High intra-node bandwidth (NVLink), frequent communication</td></tr>
+    <tr><td>Pipeline parallel (PP)</td><td>Layers across stages</td><td>Cross-node; has bubble overhead</td></tr>
+    <tr><td>Sequence parallel</td><td>Sequence dimension</td><td>For long contexts, lowers activation memory</td></tr>
+    <tr><td>ZeRO 1/2/3</td><td>Shard optimizer states / gradients / parameters</td><td>Progressive VRAM savings; ZeRO-3 stores only a parameter shard per GPU</td></tr>
+    <tr><td>Expert parallel (EP)</td><td>MoE experts across GPUs</td><td>All-to-All communication, needs load balancing</td></tr>
+  </table>
+
+  <h4>Inference side: what's computed, what's the bottleneck</h4>
+  <ul>
+    <li><b>Memory-bandwidth bound</b>: each decode step reads the entire weight set to produce one token — the bottleneck is VRAM bandwidth, not FLOPs. This is exactly why quantization (less bandwidth) and GQA (less KV reading) help.</li>
+    <li><b>Key metrics</b>: TTFT (time to first token), TPOT (time per output token), throughput (tokens/s), concurrency.</li>
+    <li><b>Large clusters / domestic compute</b>: adapting domestic chips involves operator compatibility, communication libraries and framework ecosystems — discuss these as concrete engineering challenges.</li>
+  </ul>
+
+  <div class="recipe"><span class="t">A back-of-envelope compute problem (how to write it out)</span>Given a 13B model, FP16, trained on 300B tokens: ① parameter VRAM = 13e9 × 2 = 26 GB; ② Adam states ≈ 13e9 × (4+4+4) = 156 GB; ③ training FLOPs ≈ 6×13e9×300e9 = 2.34e22. Get the orders of magnitude right, then discuss sharding across GPUs with ZeRO-3.</div>
+
+  <h3 class="sec">2. Code lab: estimate FLOPs and VRAM</h3>
+<pre><code class="python">def estimate_training(flops, params, tokens, bytes_per_param=2):
+    import math
+    total_flops = 6 * params * tokens            # 6ND rule of thumb
+    params_gb = params * bytes_per_param / 1e9
+    # Adam mixed precision: FP32 master 4 + momentum 4 + variance 4 + FP16 copy 2 = 14 B/param
+    optim_gb = params * 14 / 1e9
+    return {
+        'train_flops': f'{total_flops:.2e}',
+        'params_gb': round(params_gb, 1),
+        'optimizer_gb': round(optim_gb, 1),
+        'min_gpus_80gb': math.ceil((params_gb + optim_gb) / 80),
+    }
+
+print(estimate_training(None, params=13e9, tokens=300e9))
+# 26 GB params + 182 GB optimizer → won't fit on one 80GB GPU; need ZeRO / multiple GPUs
+</code></pre>
+
+  <h3 class="sec">3. Self-test</h3>
+  <details class="q"><summary>Why are training FLOPs ≈ 6ND?</summary><div class="ans">Forward pass uses about 2 floating-point ops (multiply+add) per parameter per token → 2ND; backward is about twice forward → 4ND; total ≈ 6ND.</div></details>
+  <details class="q"><summary>In mixed-precision training, what's usually the largest VRAM chunk?</summary><div class="ans">Optimizer states. Adam needs FP32 master weights, first and second moments, plus an FP16 model copy — about 14–16 bytes per parameter, far more than the 2 bytes of parameters themselves. ZeRO mainly shards this.</div></details>
+  <details class="q"><summary>How do DP / TP / PP slice a model? When to use each?</summary><div class="ans">DP slices data with a full model per GPU — simplest. TP slices matrices with frequent communication — best intra-node with high bandwidth. PP slices layers across nodes but has bubbles. Large models often combine 3D parallelism with ZeRO and sequence parallelism.</div></details>
+  <details class="q"><summary>Why is Decode memory-bandwidth-bound rather than compute-bound?</summary><div class="ans">Each token needs only a one-token matrix multiply (little compute), but all weights must be read from VRAM to the chip, so time is set by VRAM bandwidth. Quantization reduces bytes read and GQA reduces KV reads, so both speed things up.</div></details>
+  <details class="q"><summary>What do ZeRO-1/2/3 shard?</summary><div class="ans">ZeRO-1 shards optimizer states, ZeRO-2 also gradients, ZeRO-3 also model parameters. Higher stages save more VRAM but communicate more.</div></details>
+
+  <div class="callout c-exam"><span class="t">Interview angle</span>Platform roles love "can you compute the resources". Practice writing 6ND and parameter/optimizer VRAM on a whiteboard and explaining why decode is bandwidth-bound — far more convincing than reciting concepts.</div>
+
+  <div class="notebook" data-day="d6">
+    <div class="nb-head"><b>My notes · Day 6</b><span class="save">Autosaving…</span></div>
+    <textarea class="note" placeholder="What clicked today? What didn't? Questions to ask…"></textarea>
+  </div>
+</section>
+
+<!-- ============ DAY 7 ============ -->
+<section class="day" id="d7">
+  <div class="day-head">
+    <div class="day-num" style="background:var(--blue)">D7</div>
+    <div class="day-title"><h2>Applications and final interview sprint</h2><p class="goal">Close the loop: RAG, Agents and evaluation, then a full mock run with high-frequency questions plus the classic traps (Encoder/Decoder, MHA/GQA/MQA).</p></div>
+    <label class="done-wrap chk"><input type="checkbox" class="daychk" data-i="6">Done</label>
+  </div>
+
+  <h3 class="sec">1. Core ideas</h3>
+
+  <h4>RAG (retrieval-augmented generation)</h4>
+  <ol>
+    <li><b>Indexing</b>: parse documents → chunk (trade off size and overlap) → embed → store in a vector DB.</li>
+    <li><b>Retrieval</b>: embed the query → Top-K similarity search; hybrid keyword + vector search (BM25 + embedding) is more robust.</li>
+    <li><b>Augmented generation</b>: optional reranking → assemble the prompt → LLM generates, with citations attached.</li>
+  </ol>
+  <ul>
+    <li>Common issues: chunking that breaks semantics, poor recall, "Lost in the Middle" (middle context ignored), hallucination. Fixes: query rewriting, multi-route recall, reranking, context compression.</li>
+  </ul>
+
+  <h4>Agents and tool use</h4>
+  <ul>
+    <li><b>Function calling</b>: the model emits structured tool-call arguments; the outside world executes and feeds results back.</li>
+    <li><b>ReAct</b>: a Thought → Action → Observation loop letting the model reason while using tools.</li>
+    <li><b>Planning and reflection</b>: task decomposition, Reflexion self-correction, multi-agent collaboration.</li>
+    <li>Deployment concerns: permission control, sandboxing, retries, cost and latency. Frame the answer around "auto-planning, autonomous execution, sandboxed isolation".</li>
+  </ul>
+
+  <h4>Evaluation</h4>
+  <ul>
+    <li>General ability: MMLU, GSM8K, HumanEval; alignment/safety: human evaluation + LLM-as-a-judge.</li>
+    <li>RAG evaluation: retrieval-side Recall@K and MRR; generation-side faithfulness and answer relevance.</li>
+  </ul>
+
+  <h3 class="sec">2. High-frequency question self-test (answer closed-book, then expand)</h3>
+  <div class="callout c-key"><span class="t">Answering discipline</span>Lead with a one-sentence conclusion, expand with 2–3 points, and land on code/formulas/numbers if you can. If you don't know, say so honestly and explain how you'd find out — never bluff.</div>
+
+  <details class="q"><summary>Encoder vs Decoder — the classic trap.</summary><div class="ans">Core is attention visibility: Encoder is bidirectional, sees the whole sentence, uses MLM, does understanding; Decoder is causally masked, sees past only, uses CLM, does generation. Modern LLMs are mostly decoder-only — "is a Transformer" ≠ "has an encoder-decoder structure".</div></details>
+  <details class="q"><summary>MHA / GQA / MQA?</summary><div class="ans">The only variable is the number of KV heads. MHA gives each Q head its own K/V; GQA groups Q heads sharing K/V; MQA has all Q share one K/V. KV head count determines KV Cache size; GQA is close to MHA in quality and to MQA in cost — the mainstream choice.</div></details>
+  <details class="q"><summary>Why are mainstream LLMs decoder-only?</summary><div class="ans">Unified generation tasks, strong in-context learning, simpler and easy to scale, efficient pairing with KV Cache inference.</div></details>
+  <details class="q"><summary>Why divide by √d<sub>k</sub>? What do Q/K/V mean?</summary><div class="ans">See Day 2: stabilizes softmax gradients; Q = query, K = key, V = value.</div></details>
+  <details class="q"><summary>How do you compute KV Cache memory? Why is it a bottleneck?</summary><div class="ans">2 × layers × KV heads × head dim × seq len × batch × bytes. Huge with long contexts and high concurrency, and decode must read it every step — a bandwidth bottleneck.</div></details>
+  <details class="q"><summary>RLHF pipeline? Why does DPO drop the RM?</summary><div class="ans">See Day 5: SFT → RM+PPO → alignment; DPO rewrites the objective into direct optimization over preference pairs — no RM, no RL loop.</div></details>
+  <details class="q"><summary>How does LoRA work? Why does it save VRAM?</summary><div class="ans">Freeze pretrained weights and inject a low-rank decomposition ΔW = BA (r ≪ d) as a bypass, training only a few parameters; gradients and optimizer states apply only to A and B, sharply cutting VRAM. Larger rank means more capacity but more parameters.</div></details>
+  <details class="q"><summary>The full RAG pipeline? How to debug weak results?</summary><div class="ans">Parse → chunk → embed → recall → (rerank) → assemble prompt → generate. Debug in layers: check retrieval Recall@K to see if the content was found; check generation faithfulness to see whether it was "not retrieved" or "not used well".</div></details>
+  <details class="q"><summary>Agent vs ordinary workflow? What is ReAct?</summary><div class="ans">A workflow is a fixed procedure; an Agent plans, chooses tools and reflects iteratively under model control. ReAct = a Thought/Action/Observation loop.</div></details>
+  <details class="q"><summary>How do you choose distributed training parallel strategies?</summary><div class="ans">DP slices data (simplest), TP slices matrices (intra-node), PP slices layers (cross-node with bubbles), ZeRO shards optimizer states/gradients/parameters to save VRAM; large models combine 3D parallelism.</div></details>
+
+  <h3 class="sec">3. Final 30-minute checklist</h3>
+  <div class="recipe"><span class="t">Last pass</span>
+    <ul style="margin:6px 0 0">
+      <li>The two classic traps: <b>Encoder/Decoder</b> and <b>MHA/GQA/MQA</b> — must be second nature.</li>
+      <li>Four formulas: Attention, KV Cache VRAM, training 6ND, DPO/RM loss.</li>
+      <li>Three "whys": why decoder-only, why divide by √d<sub>k</sub>, why decode is bandwidth-bound.</li>
+      <li>One business-aware line: total vs active parameters (A4B/A24B), ten-thousand-GPU domestic clusters.</li>
+      <li>Mindset: conclusion first, then detail; if unsure, explain your reasoning. Clear and honest &gt; vague and bluffing.</li>
+    </ul>
+  </div>
+
+  <div class="notebook" data-day="d7">
+    <div class="nb-head"><b>My notes · Day 7</b><span class="save">Autosaving…</span></div>
+    <textarea class="note" placeholder="What clicked today? What didn't? Questions to ask…"></textarea>
+  </div>
+</section>
+
+</main>
+</div>
+
+<button class="backtop" id="backtop" title="Back to top">↑</button>
+<script>
+// --- offline Python syntax highlighting (tiny) ---
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function highlightPython(code){
+  var s=esc(code);
+  var kw=/\b(def|class|return|if|else|elif|for|in|while|import|from|as|with|try|except|pass|None|True|False|super|self|lambda|not|and|or|is)\b/g;
+  var str=/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/g;
+  // protect strings and comments with placeholders
+  var store=[];
+  s=s.replace(/(#[^\n]*)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/g,function(m,com,st){
+    var cls=com?'hl-com':'hl-str'; store.push('<span class="'+cls+'">'+m+'</span>');
+    return '\u0001'+(store.length-1)+'\u0001';
+  });
+  s=s.replace(kw,'<span class="hl-kw">$1</span>');
+  s=s.replace(/\b(\d+\.?\d*(?:e-?\d+)?)\b/g,'<span class="hl-num">$1</span>');
+  s=s.replace(/\u0001(\d+)\u0001/g,function(m,i){return store[+i];});
+  return s;
+}
+document.querySelectorAll('pre code').forEach(function(el){
+  if(el.classList.contains('python')) el.innerHTML=highlightPython(el.textContent);
+});
+// --- progress tracking ---
+var chks=[].slice.call(document.querySelectorAll('.daychk'));
+function refresh(){
+  var done=chks.filter(function(c){return c.checked;}).length;
+  document.getElementById('pfill').style.width=(done/7*100)+'%';
+  document.getElementById('pnum').textContent=done+' / 7 days';
+  chks.forEach(function(c,i){
+    var a=document.querySelectorAll('nav.toc a')[i];
+    a.classList.toggle('done',c.checked);
+    a.querySelector('.dot').style.background=c.checked?'currentColor':'transparent';
+  });
+}
+chks.forEach(function(c,i){
+  var k='ai7d_en_day_'+i;
+  c.checked=localStorage.getItem(k)==='1';
+  c.addEventListener('change',function(){localStorage.setItem(k,c.checked?'1':'0');refresh();});
+});
+refresh();
+// --- TOC active highlight ---
+var links=[].slice.call(document.querySelectorAll('nav.toc a'));
+var secs=[].slice.call(document.querySelectorAll('.day'));
+var obs=new IntersectionObserver(function(es){
+  es.forEach(function(e){if(e.isIntersecting){
+    links.forEach(function(l){l.classList.remove('active');});
+    var a=links.find(function(l){return l.getAttribute('href')==='#'+e.target.id;}); if(a)a.classList.add('active');
+  }});
+},{rootMargin:'-15% 0px -75% 0px'});
+secs.forEach(function(s){obs.observe(s);});
+// --- local-only notes ---
+var nbs=[].slice.call(document.querySelectorAll('.notebook'));
+function toast(msg){var t=document.createElement('div');t.className='toast show';t.textContent=msg;document.body.appendChild(t);setTimeout(function(){t.classList.remove('show');setTimeout(function(){t.remove();},300);},2200);}
+nbs.forEach(function(nb){
+  var key='ai7d_en_note_'+nb.dataset.day;
+  var ta=nb.querySelector('textarea.note');
+  var st=nb.querySelector('.save');
+  var timer;
+  ta.value=localStorage.getItem(key)||'';
+  function saved(){st.textContent='Saved '+new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});}
+  if(ta.value) saved();
+  ta.addEventListener('input',function(){st.textContent='Saving…';clearTimeout(timer);timer=setTimeout(function(){localStorage.setItem(key,ta.value);saved();},400);});
+});
+function notesToMarkdown(){
+  var list=nbs.map(function(nb){return {day:nb.dataset.day,note:nb.querySelector('textarea.note').value.trim()};}).filter(function(x){return x.note;});
+  if(!list.length) return '';
+  return '# My 7-day review notes\n\n'+list.map(function(x){return '## '+x.day.toUpperCase()+'\n\n'+x.note;}).join('\n\n')+'\n';
+}
+document.getElementById('btnCopy').onclick=async function(){
+  var md=notesToMarkdown();
+  if(!md){toast('No notes yet');return;}
+  try{await navigator.clipboard.writeText(md);toast('Copied to clipboard');}
+  catch(e){var ta=document.createElement('textarea');ta.value=md;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var ok=document.execCommand('copy');ta.remove();toast(ok?'Copied to clipboard':'Copy blocked — use Download .md');}
+};
+document.getElementById('btnExport').onclick=function(){
+  var md=notesToMarkdown();
+  if(!md){toast('No notes yet');return;}
+  var blob=new Blob([md],{type:'text/markdown;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='7day-review-notes.md';a.click();URL.revokeObjectURL(a.href);
+  toast('Downloaded .md file');
+};
+document.getElementById('btnClear').onclick=function(){
+  if(!confirm('Clear all notes? This cannot be undone.'))return;
+  nbs.forEach(function(nb){localStorage.removeItem('ai7d_en_note_'+nb.dataset.day);nb.querySelector('textarea.note').value='';nb.querySelector('.save').textContent='Autosaving…';});
+  toast('All notes cleared');
+};
+// --- back to top ---
+var bt=document.getElementById('backtop');
+window.addEventListener('scroll',function(){bt.style.display=window.scrollY>600?'block':'none';});
+bt.onclick=function(){window.scrollTo({top:0,behavior:'smooth'});};
+</script>
+</body>
+</html>
